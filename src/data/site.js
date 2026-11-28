@@ -1,10 +1,21 @@
 export const siteInfo = {
   name: 'Instituto de Administración Pública del Estado de Veracruz, A.C.',
   shortName: 'Instituto de Administración Pública de Veracruz',
+  brandName: 'IAP Veracruz',
+  alternateNames: ['IAP Veracruz', 'IAP'],
+  siteUrl: 'https://iapveracruz.edu.mx',
   foundedYear: 1973,
   phoneDisplay: '228 237 0893',
   phoneHref: 'tel:2282370893',
+  phoneInternational: '+52-228-237-0893',
   phoneNote: 'Línea directa de atención telefónica',
+  address: {
+    streetAddress: 'Colmerillo No. 3, Nuevo Xalapa',
+    addressLocality: 'Xalapa-Enríquez',
+    addressRegion: 'Veracruz',
+    postalCode: '91097',
+    addressCountry: 'MX',
+  },
   addressLines: [
     'Colmerillo No. 3, Nuevo Xalapa,',
     '91097 Xalapa-Enríquez, Veracruz.',
@@ -22,17 +33,20 @@ export const socialLinks = [
     label: 'Instagram',
     ariaLabel: 'Instagram oficial del IAP Veracruz',
     href: 'https://www.instagram.com/iap.veracruz?jplx=ZHdheXRvaDd2aW9v',
+    canonicalHref: 'https://www.instagram.com/iap.veracruz',
   },
   {
     id: 'facebook',
     label: 'Facebook',
     ariaLabel: 'Facebook oficial del IAP Veracruz',
     href: 'https://www.facebook.com/IAP.Veracruz.Oficial/',
+    canonicalHref: 'https://www.facebook.com/IAP.Veracruz.Oficial/',
   },
   {
     id: 'tiktok',
     label: 'TikTok',
     ariaLabel: 'TikTok oficial del IAP Veracruz',
     href: 'https://www.tiktok.com/@iap.veracruz?_r=1&_t=ZS-9BhyFGFHiDs',
+    canonicalHref: 'https://www.tiktok.com/@iap.veracruz',
   },
 ]

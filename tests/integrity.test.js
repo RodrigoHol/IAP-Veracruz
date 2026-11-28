@@ -103,12 +103,14 @@ test('Las URLs externas configuradas en site.js pasan la política de seguridad'
   assert.equal(socialLinks.some((social) => social.id === 'tiktok'), true)
 })
 
-test('El archivo public/.htaccess existe e incluye ruteo SPA y cabeceras de seguridad', () => {
+test('El archivo public/.htaccess existe e incluye ruteo pre-renderizado, 404 real y cabeceras de seguridad', () => {
   const htaccessPath = resolve(publicDir, '.htaccess')
   assert.equal(existsSync(htaccessPath), true)
 
   const content = readFileSync(htaccessPath, 'utf8')
-  assert.ok(content.includes('RewriteRule ^ index.html [L]'))
+  assert.ok(content.includes('ErrorDocument 404 /404.html'))
+  assert.ok(content.includes('_pages/$1.html'))
+  assert.ok(content.includes('RewriteRule ^ - [R=404,L]'))
   assert.ok(content.includes('(?!well-known/)'))
   assert.ok(content.includes("frame-ancestors 'none'"))
 })

@@ -20,14 +20,14 @@ El dominio **`.edu.mx`** otorga por sí solo una alta autoridad institucional fr
 
 Acciones implementables directamente en el repositorio antes de la siguiente subida a Hostinger:
 
-- [ ] **Crear `public/robots.txt`** permitiendo el rastreo completo y declarando el mapa del sitio:
+- [x] **Crear `public/robots.txt`** permitiendo el rastreo completo y declarando el mapa del sitio:
   ```txt
   User-agent: *
   Allow: /
 
   Sitemap: https://iapveracruz.edu.mx/sitemap.xml
   ```
-- [ ] **Crear `public/sitemap.xml`** con las 9 rutas públicas canónicas del sitio:
+- [x] **Crear `public/sitemap.xml`** con las 9 rutas públicas canónicas del sitio:
   - `https://iapveracruz.edu.mx/`
   - `https://iapveracruz.edu.mx/conocenos`
   - `https://iapveracruz.edu.mx/profesionalizacion`
@@ -37,9 +37,9 @@ Acciones implementables directamente en el repositorio antes de la siguiente sub
   - `https://iapveracruz.edu.mx/profesionalizacion/microcredenciales`
   - `https://iapveracruz.edu.mx/biblioteca`
   - `https://iapveracruz.edu.mx/contacto`
-- [ ] **Metadatos dinámicos y Canonical por ruta (`src/router/index.js` y `index.html`):**
+- [x] **Metadatos dinámicos y Canonical por ruta (`src/router/index.js` y `index.html`):**
   - Además de actualizar `document.title` en `router.afterEach`, actualizar dinámicamente `<meta name="description">` y `<link rel="canonical" href="https://iapveracruz.edu.mx/...">` según cada vista y programa.
-- [ ] **Datos estructurados JSON-LD (`Schema.org`):**
+- [x] **Datos estructurados JSON-LD (`Schema.org`):**
   - Integrar `EducationalOrganization` en `index.html` con:
     - `name`: `"Instituto de Administración Pública del Estado de Veracruz, A.C."`
     - `alternateName`: `["IAP Veracruz", "IAP"]`
@@ -49,9 +49,9 @@ Acciones implementables directamente en el repositorio antes de la siguiente sub
     - `address`: Colmerillo No. 3, Nuevo Xalapa, CP `91097`, Xalapa-Enríquez, Veracruz, México.
     - `sameAs`: enlaces oficiales a Instagram, Facebook y TikTok.
   - Integrar `EducationalOccupationalProgram` / `Course` en las fichas de **Maestría en Administración Pública** y **Doctorado en Administración Pública**.
-- [ ] **Etiquetas Open Graph y Twitter Cards (`index.html`):**
+- [x] **Etiquetas Open Graph y Twitter Cards (`index.html`):**
   - Configurar `og:type`, `og:title`, `og:description`, `og:url`, `og:locale="es_MX"` y `og:image` (`1200×630`) para que al compartir cualquier enlace en WhatsApp, Facebook o LinkedIn se muestre una tarjeta institucional limpia.
-- [ ] **Evolución recomendada (v1.1) — Pre-renderizado estático (*Prerendering / SSG*):**
+- [x] **Evolución recomendada (v1.1) — Pre-renderizado estático (*Prerendering / SSG*):**
   - Compilar HTML estático por cada ruta durante `npm run build` para que Google y WhatsApp reciban desde el primer milisegundo el `<h1>`, `<title>`, descripción y contenido real sin esperar a que se ejecute JavaScript (y evitar respuestas tipo *Soft 404* en rutas inexistentes).
 
 ---

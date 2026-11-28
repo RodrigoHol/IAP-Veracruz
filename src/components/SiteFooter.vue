@@ -26,6 +26,9 @@ const baseUrl = import.meta.env.BASE_URL
           <span class="material-icon phone-icon" aria-hidden="true">call</span>
           <span>{{ siteInfo.phoneDisplay }}</span>
         </a>
+        <address class="footer-address">
+          {{ siteInfo.addressLines[0] }} {{ siteInfo.addressLines[1] }}
+        </address>
         <div class="footer-socials">
           <span class="footer-socials-label">Redes oficiales</span>
           <a
@@ -139,6 +142,15 @@ const baseUrl = import.meta.env.BASE_URL
 .phone-icon {
   color: #e2bf8f;
   font-size: 1.2em;
+}
+
+.footer-address {
+  max-width: 320px;
+  margin: 0.1rem 0 0;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.74rem;
+  font-style: normal;
+  line-height: 1.45;
 }
 
 .footer-socials {
