@@ -6,6 +6,7 @@ const ALLOWED_THEMES = new Set(['light', 'dark'])
 const currentTheme = ref('light')
 
 const readStoredTheme = () => {
+  if (typeof window === 'undefined') return 'light'
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
     return ALLOWED_THEMES.has(stored) ? stored : 'light'
@@ -15,6 +16,7 @@ const readStoredTheme = () => {
 }
 
 const persistTheme = (theme) => {
+  if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme)
   } catch {
@@ -25,7 +27,9 @@ const persistTheme = (theme) => {
 const applyTheme = (theme) => {
   const safeTheme = ALLOWED_THEMES.has(theme) ? theme : 'light'
   currentTheme.value = safeTheme
-  document.documentElement.dataset.theme = safeTheme
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = safeTheme
+  }
 }
 
 /** Initialize the active theme from storage before mounting the app. */

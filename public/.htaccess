@@ -1,19 +1,38 @@
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
+  # Consolidar dominio canónico sin www (301) en producción
+  RewriteCond %{HTTP_HOST} ^www\.iapveracruz\.edu\.mx$ [NC]
+  RewriteRule ^ https://iapveracruz.edu.mx%{REQUEST_URI} [R=301,L]
+
   # Bloquear acceso a archivos y carpetas ocultos excepto /.well-known/ (SSL Let's Encrypt)
   RewriteRule (?:^|/)\.(?!well-known/) - [F,L]
 
-  # Servir archivos y directorios existentes directamente
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Bloquear acceso directo externo a la carpeta interna de páginas pre-renderizadas
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^_pages(?:/|$) - [R=404,L]
+
+  # Redirección permanente de ruta heredada
+  RewriteRule ^profesionalizacion/cursos/?$ /profesionalizacion/microcredenciales [R=301,L]
+
+  # Normalizar barra final en rutas no raíz hacia URL canónica (301)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Servir archivos reales directamente (assets, robots.txt, sitemap.xml, favicon.png, etc.)
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # Redirigir rutas internas de Vue Router a index.html
-  RewriteRule ^ index.html [L]
+  # Servir HTML pre-renderizado para rutas públicas conocidas (HTTP 200)
+  RewriteCond %{DOCUMENT_ROOT}/_pages/$1.html -f
+  RewriteRule ^(.+)$ _pages/$1.html [L]
+
+  # Devolver HTTP 404 real con /404.html para rutas inexistentes (evita Soft 404)
+  RewriteRule ^ - [R=404,L]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -24,8 +43,8 @@ DirectoryIndex index.html
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://maps.google.com https://www.google.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
-  # Evitar caché en index.html para reflejar despliegues de inmediato
-  <FilesMatch "^index\.html$">
+  # Evitar caché en documentos HTML para reflejar despliegues de inmediato
+  <FilesMatch "\.html$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 
