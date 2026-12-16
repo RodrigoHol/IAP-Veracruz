@@ -1,6 +1,7 @@
 <script setup>
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
+import WhatsAppWidget from './components/WhatsAppWidget.vue'
 </script>
 
 <template>
@@ -10,6 +11,7 @@ import SiteFooter from './components/SiteFooter.vue'
     <RouterView />
   </main>
   <SiteFooter />
+  <WhatsAppWidget />
 </template>
 
 <style>

@@ -9,6 +9,7 @@ import { getProgramBySlug, programs } from '../src/data/programs.js'
 import { siteInfo, socialLinks } from '../src/data/site.js'
 import { getCycleHours, getTotalSubjects } from '../src/utils/curriculum.js'
 import { sanitizeExternalUrl } from '../src/utils/security.js'
+import { WHATSAPP_NUMBER, buildWhatsAppUrl, getWhatsAppContext, resolveComposerWhatsAppUrl } from '../src/utils/whatsapp.js'
 
 const publicDir = resolve(process.cwd(), 'public')
 
@@ -97,10 +98,65 @@ test('Consejo Directivo conserva los cargos institucionales solicitados', () => 
 test('Las URLs externas configuradas en site.js pasan la política de seguridad', () => {
   assert.ok(sanitizeExternalUrl(siteInfo.mapsDirectionsUrl))
   assert.ok(sanitizeExternalUrl(siteInfo.mapsEmbedUrl))
+  assert.ok(sanitizeExternalUrl(siteInfo.whatsapp.href)?.startsWith(`https://wa.me/${WHATSAPP_NUMBER}`))
+  assert.ok(sanitizeExternalUrl(siteInfo.whatsapp.directHref)?.startsWith(`https://wa.me/${WHATSAPP_NUMBER}`))
   for (const social of socialLinks) {
     assert.ok(sanitizeExternalUrl(social.href), `URL inválida en ${social.id}`)
   }
   assert.equal(socialLinks.some((social) => social.id === 'tiktok'), true)
+})
+
+test('WhatsApp Business genera enlaces seguros y opciones contextuales según la ruta activa', () => {
+  assert.equal(buildWhatsAppUrl(), `https://wa.me/${WHATSAPP_NUMBER}`)
+  assert.match(buildWhatsAppUrl('  Hola\u200B Maestría  '), /^https:\/\/wa\.me\/5212282370893\?text=Hola%20Maestr%C3%ADa$/)
+
+  const routeCases = [
+    { route: { name: 'program-detail', params: { slug: 'maestrias' } }, expectContextual: true, keyword: 'Maestría' },
+    { route: { name: 'program-detail', params: { slug: 'doctorado' } }, expectContextual: true, keyword: 'Doctorado' },
+    { route: { name: 'program-detail', params: { slug: 'diplomados' } }, expectContextual: true, keyword: 'Diplomados' },
+    { route: { name: 'program-detail', params: { slug: 'microcredenciales' } }, expectContextual: true, keyword: 'Cursos' },
+    { route: { name: 'professionalization' }, expectContextual: true, keyword: 'Maestría' },
+    { route: { name: 'library' }, expectContextual: true, keyword: 'Biblioteca' },
+    { route: { name: 'about' }, expectContextual: true, keyword: 'institucional' },
+    { route: { name: 'contact' }, expectContextual: true, keyword: 'atención' },
+    { route: { name: 'home' }, expectContextual: false, keyword: 'Maestría' },
+  ]
+
+  for (const { route, expectContextual, keyword } of routeCases) {
+    const context = getWhatsAppContext(route)
+    const allOptions = [...context.contextualOptions, ...context.generalOptions]
+    assert.ok(allOptions.length >= 3, `Faltan opciones en ${route.name}`)
+
+    if (expectContextual) {
+      assert.ok(context.contextualOptions.length >= 1, `Faltan opciones contextuales en ${route.name}`)
+      assert.ok(
+        context.contextualOptions.some((option) =>
+          `${option.title} ${option.message}`.toLowerCase().includes(keyword.toLowerCase()),
+        ),
+        `Contexto inesperado en ${route.name}`,
+      )
+    } else {
+      assert.equal(context.contextualOptions.length, 0)
+    }
+
+    assert.ok(context.calloutText?.trim().length > 0, `Falta calloutText en ${route.name}`)
+    assert.ok(context.welcomeMessage?.trim().length > 0, `Falta welcomeMessage en ${route.name}`)
+    assert.ok(context.inputPlaceholder?.trim().length > 0, `Falta inputPlaceholder en ${route.name}`)
+    assert.ok(context.defaultComposerMessage?.trim().length > 0, `Falta defaultComposerMessage en ${route.name}`)
+
+    for (const option of allOptions) {
+      assert.ok(sanitizeExternalUrl(option.href)?.startsWith(`https://wa.me/${WHATSAPP_NUMBER}`))
+    }
+  }
+
+  const maestriaContext = getWhatsAppContext({ name: 'program-detail', params: { slug: 'maestrias' } })
+  assert.equal(
+    resolveComposerWhatsAppUrl('Hola, quiero información de becas', maestriaContext),
+    `https://wa.me/${WHATSAPP_NUMBER}?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20becas`,
+  )
+  const fallbackComposerUrl = resolveComposerWhatsAppUrl('   ', maestriaContext)
+  assert.ok(sanitizeExternalUrl(fallbackComposerUrl)?.startsWith(`https://wa.me/${WHATSAPP_NUMBER}?text=`))
+  assert.ok(decodeURIComponent(fallbackComposerUrl).includes('Maestría en Administración Pública'))
 })
 
 test('El archivo public/.htaccess existe e incluye ruteo pre-renderizado, 404 real y cabeceras de seguridad', () => {

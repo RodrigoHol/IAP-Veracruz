@@ -26,6 +26,16 @@ const baseUrl = import.meta.env.BASE_URL
           <span class="material-icon phone-icon" aria-hidden="true">call</span>
           <span>{{ siteInfo.phoneDisplay }}</span>
         </a>
+        <a
+          class="footer-whatsapp"
+          :href="siteInfo.whatsapp.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="siteInfo.whatsapp.ariaLabel"
+        >
+          <SocialIcon network="whatsapp" />
+          <span>{{ siteInfo.whatsapp.label }} · {{ siteInfo.whatsapp.display }}</span>
+        </a>
         <address class="footer-address">
           {{ siteInfo.addressLines[0] }} {{ siteInfo.addressLines[1] }}
         </address>
@@ -57,6 +67,7 @@ const baseUrl = import.meta.env.BASE_URL
 
 <style scoped>
 .site-footer {
+  padding-bottom: 4.5rem;
   color: #fff;
   background: #122a27;
 }
@@ -142,6 +153,21 @@ const baseUrl = import.meta.env.BASE_URL
 .phone-icon {
   color: #e2bf8f;
   font-size: 1.2em;
+}
+
+.footer-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #8ce5ae;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.footer-whatsapp:hover {
+  color: #e2bf8f;
 }
 
 .footer-address {

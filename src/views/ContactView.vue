@@ -18,12 +18,23 @@ import { siteInfo, socialLinks } from '../data/site'
         <section class="contact-card">
           <div class="contact-card-heading">
             <span class="material-icon contact-icon" aria-hidden="true">call</span>
-            <span class="card-label">Teléfono</span>
+            <span class="card-label">Teléfono y WhatsApp</span>
           </div>
           <a :href="siteInfo.phoneHref" class="phone" :aria-label="`Llamar al ${siteInfo.phoneDisplay}`">
             {{ siteInfo.phoneDisplay }}
           </a>
           <p>{{ siteInfo.phoneNote }}.</p>
+          <a
+            class="whatsapp-link"
+            :href="siteInfo.whatsapp.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="siteInfo.whatsapp.ariaLabel"
+          >
+            <SocialIcon network="whatsapp" />
+            <span>{{ siteInfo.whatsapp.label }} ({{ siteInfo.whatsapp.display }})</span>
+            <span class="material-icon" aria-hidden="true">arrow_outward</span>
+          </a>
         </section>
         <section class="contact-card">
           <div class="contact-card-heading">
@@ -205,7 +216,8 @@ address {
   line-height: 1.65;
 }
 
-.directions-link {
+.directions-link,
+.whatsapp-link {
   display: inline-flex;
   margin-top: auto;
   padding-top: 0.8rem;
@@ -215,6 +227,11 @@ address {
   font-size: 0.78rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.whatsapp-link:hover,
+.directions-link:hover {
+  color: var(--color-green-text);
 }
 
 .social-card > p {
