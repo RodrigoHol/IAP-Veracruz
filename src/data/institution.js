@@ -2,9 +2,9 @@ export const heroSlides = [
   {
     image: 'images/fachada-1.webp',
     alt: 'Fachada principal del Instituto de Administración Pública de Veracruz',
-    width: 1600,
-    height: 900,
-    position: '50% 25%',
+    width: 1024,
+    height: 682,
+    position: '50% 35%',
     label: 'Fachada principal del IAP',
   },
   {

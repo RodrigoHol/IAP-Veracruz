@@ -120,66 +120,14 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="visual-stamp">
-          <svg class="stamp-medal" viewBox="0 0 180 216" aria-hidden="true">
-            <defs>
-              <linearGradient id="medal-gold-outer" x1="12%" y1="8%" x2="88%" y2="92%">
-                <stop offset="0%" stop-color="#f9e39e" />
-                <stop offset="38%" stop-color="#dfb254" />
-                <stop offset="72%" stop-color="#bd892f" />
-                <stop offset="100%" stop-color="#8c5f18" />
-              </linearGradient>
-              <radialGradient id="medal-gold-face" cx="35%" cy="28%" r="72%">
-                <stop offset="0%" stop-color="#fff6d6" />
-                <stop offset="52%" stop-color="#f1cc76" />
-                <stop offset="100%" stop-color="#cc9638" />
-              </radialGradient>
-              <linearGradient id="medal-ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#b98329" />
-                <stop offset="55%" stop-color="#dca949" />
-                <stop offset="100%" stop-color="#9e6d1d" />
-              </linearGradient>
-            </defs>
-
-            <!-- Listones inferiores de premio (corte en V) -->
-            <path
-              d="M54 132 L34 208 L57 193 L75 210 L86 142 Z"
-              fill="url(#medal-ribbon)"
-              stroke="#7d5313"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M126 132 L146 208 L123 193 L105 210 L94 142 Z"
-              fill="url(#medal-ribbon)"
-              stroke="#7d5313"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-            <path d="M62 145 L49 198" stroke="#f7e29e" stroke-opacity="0.55" stroke-width="1.5" />
-            <path d="M118 145 L131 198" stroke="#f7e29e" stroke-opacity="0.55" stroke-width="1.5" />
-
-            <!-- Roseta dorada festoneada de 16 pétalos -->
-            <path
-              d="M164.0 90.0 Q178.3 107.6 158.4 118.3 Q164.8 140.0 142.3 142.3 Q140.0 164.8 118.3 158.4 Q107.6 178.3 90.0 164.0 Q72.4 178.3 61.7 158.4 Q40.0 164.8 37.7 142.3 Q15.2 140.0 21.6 118.3 Q1.7 107.6 16.0 90.0 Q1.7 72.4 21.6 61.7 Q15.2 40.0 37.7 37.7 Q40.0 15.2 61.7 21.6 Q72.4 1.7 90.0 16.0 Q107.6 1.7 118.3 21.6 Q140.0 15.2 142.3 37.7 Q164.8 40.0 158.4 61.7 Q178.3 72.4 164.0 90.0 Z"
-              fill="url(#medal-gold-outer)"
-              stroke="#845714"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-
-            <!-- Cara interior metálica + anillo grabado -->
-            <circle cx="90" cy="90" r="65" fill="url(#medal-gold-face)" stroke="#8c5e18" stroke-width="1.5" />
-            <circle cx="90" cy="90" r="59.5" fill="none" stroke="#7d5214" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 2.5" />
-          </svg>
-
-          <div class="stamp-content">
-            <strong class="stamp-years">
-              <span class="stamp-number">53</span>
-              <span class="stamp-unit">Años</span>
-            </strong>
-            <span class="stamp-divider" aria-hidden="true"></span>
-            <span class="stamp-caption">de Excelencia</span>
-          </div>
+          <img
+            class="stamp-seal"
+            :src="`${baseUrl}images/sello-53-anos.webp`"
+            alt="Sello 53 años de excelencia académica del IAP Veracruz"
+            width="912"
+            height="912"
+            decoding="async"
+          />
         </div>
         <span class="visual-index" aria-hidden="true">{{ String(activeIndex + 1).padStart(2, '0') }} / VER</span>
       </div>
@@ -426,70 +374,17 @@ h1 em {
   z-index: 3;
   top: 22px;
   left: -48px;
-  width: 174px;
-  transform: rotate(-7deg);
-  filter: drop-shadow(0 14px 26px rgba(18, 22, 20, 0.34));
+  width: 168px;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 14px 26px rgba(18, 22, 20, 0.36));
   pointer-events: none;
   user-select: none;
 }
 
-.stamp-medal {
+.stamp-seal {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.stamp-content {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 83.333%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0.75rem 1.05rem;
-  text-align: center;
-}
-
-.stamp-years {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #5d0e27;
-  font-family: var(--font-heading);
-  line-height: 0.92;
-  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.7);
-}
-
-.stamp-number {
-  font-size: 3rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.stamp-unit {
-  margin-top: 0.08rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
-.stamp-divider {
-  width: 44px;
-  height: 1px;
-  margin: 0.22rem 0 0.2rem;
-  background: rgba(93, 14, 39, 0.35);
-}
-
-.stamp-caption {
-  color: #462a07;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.15;
-  white-space: nowrap;
 }
 
 .visual-index {
@@ -550,23 +445,7 @@ h1 em {
   .visual-stamp {
     top: 16px;
     left: -28px;
-    width: 144px;
-  }
-
-  .stamp-content {
-    padding: 0.65rem 0.85rem;
-  }
-
-  .stamp-number {
-    font-size: 2.45rem;
-  }
-
-  .stamp-unit {
-    font-size: 1rem;
-  }
-
-  .stamp-caption {
-    font-size: 0.68rem;
+    width: 140px;
   }
 }
 
@@ -604,23 +483,7 @@ h1 em {
   .visual-stamp {
     top: 12px;
     left: -24px;
-    width: 132px;
-  }
-
-  .stamp-content {
-    padding: 0.55rem 0.8rem;
-  }
-
-  .stamp-number {
-    font-size: 2.25rem;
-  }
-
-  .stamp-unit {
-    font-size: 0.92rem;
-  }
-
-  .stamp-caption {
-    font-size: 0.62rem;
+    width: 126px;
   }
 
   .hero-bottom {

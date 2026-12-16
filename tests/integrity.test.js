@@ -80,15 +80,17 @@ test('La URL de Material Symbols Outlined mantiene icon_names ordenados alfabét
   assert.deepEqual(names, [...names].sort())
 })
 
-test('Todas las imágenes referenciadas en los datos existen en public/', () => {
+test('Todas las imágenes referenciadas en los datos existen en public/ y usan formato .webp', () => {
   const imagePaths = [
     ...programs.map((program) => program.image),
     ...heroSlides.map((slide) => slide.image),
     ...facilities.map((facility) => facility.image),
     MAESTRIA_PROMO.flyerImage,
+    'images/sello-53-anos.webp',
   ]
 
   for (const relativePath of imagePaths) {
+    assert.equal(relativePath.endsWith('.webp'), true, `La imagen debe ser .webp: ${relativePath}`)
     assert.equal(existsSync(resolve(publicDir, relativePath)), true, `Falta imagen: ${relativePath}`)
   }
 })

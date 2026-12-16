@@ -18,7 +18,7 @@ export const MAESTRIA_PROMO = {
   secondaryRoute: '/profesionalizacion/maestrias',
   enrollmentUrl: 'https://forms.gle/Luw9P7PEWsaR5z658',
   anniversaryNote: '53 años de excelencia académica · Modalidad presencial',
-  flyerImage: 'images/promo-maestria-2027.jpg',
+  flyerImage: 'images/promo-maestria-2027.webp',
   flyerWidth: 864,
   flyerHeight: 1152,
   flyerAlt:
