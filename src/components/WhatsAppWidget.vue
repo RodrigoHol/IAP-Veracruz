@@ -4,6 +4,9 @@ import { useRoute } from 'vue-router'
 import SocialIcon from './SocialIcon.vue'
 import { siteInfo } from '../data/site'
 import { getWhatsAppContext, resolveComposerWhatsAppUrl } from '../utils/whatsapp'
+import { useMaestriaPromo } from '../composables/useMaestriaPromo'
+
+const { isModalOpen: isPromoModalOpen } = useMaestriaPromo()
 
 const baseUrl = import.meta.env.BASE_URL
 const route = useRoute()
@@ -229,7 +232,7 @@ onBeforeUnmount(() => {
 
     <div class="wa-launcher-row">
       <Transition name="wa-callout">
-        <div v-if="!isOpen && showCallout && !calloutDismissed" class="wa-callout">
+        <div v-if="!isOpen && showCallout && !calloutDismissed && !isPromoModalOpen" class="wa-callout">
           <button
             class="wa-callout-action"
             type="button"

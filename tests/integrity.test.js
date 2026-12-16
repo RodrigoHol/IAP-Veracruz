@@ -10,6 +10,13 @@ import { siteInfo, socialLinks } from '../src/data/site.js'
 import { getCycleHours, getTotalSubjects } from '../src/utils/curriculum.js'
 import { sanitizeExternalUrl } from '../src/utils/security.js'
 import { WHATSAPP_NUMBER, buildWhatsAppUrl, getWhatsAppContext, resolveComposerWhatsAppUrl } from '../src/utils/whatsapp.js'
+import {
+  MAESTRIA_PROMO,
+  markPromoBannerDismissed,
+  markPromoModalSeen,
+  shouldShowPromoBanner,
+  shouldShowPromoModal,
+} from '../src/utils/promo.js'
 
 const publicDir = resolve(process.cwd(), 'public')
 
@@ -78,6 +85,7 @@ test('Todas las imágenes referenciadas en los datos existen en public/', () => 
     ...programs.map((program) => program.image),
     ...heroSlides.map((slide) => slide.image),
     ...facilities.map((facility) => facility.image),
+    MAESTRIA_PROMO.flyerImage,
   ]
 
   for (const relativePath of imagePaths) {
@@ -157,6 +165,48 @@ test('WhatsApp Business genera enlaces seguros y opciones contextuales según la
   const fallbackComposerUrl = resolveComposerWhatsAppUrl('   ', maestriaContext)
   assert.ok(sanitizeExternalUrl(fallbackComposerUrl)?.startsWith(`https://wa.me/${WHATSAPP_NUMBER}?text=`))
   assert.ok(decodeURIComponent(fallbackComposerUrl).includes('Maestría en Administración Pública'))
+})
+
+test('El anuncio emergente y cintillo de Maestría respetan una única aparición por sesión y URL segura', () => {
+  assert.equal(sanitizeExternalUrl(MAESTRIA_PROMO.enrollmentUrl), 'https://forms.gle/Luw9P7PEWsaR5z658')
+
+  const createMockStorage = () => {
+    const store = new Map()
+    return {
+      getItem: (key) => (store.has(key) ? store.get(key) : null),
+      setItem: (key, value) => store.set(key, String(value)),
+    }
+  }
+
+  const sessionA = createMockStorage()
+  assert.equal(shouldShowPromoModal(sessionA), true)
+  assert.equal(shouldShowPromoBanner(sessionA), false)
+
+  markPromoModalSeen(sessionA)
+  assert.equal(shouldShowPromoModal(sessionA), false)
+  assert.equal(shouldShowPromoBanner(sessionA), true)
+
+  markPromoBannerDismissed(sessionA)
+  assert.equal(shouldShowPromoModal(sessionA), false)
+  assert.equal(shouldShowPromoBanner(sessionA), false)
+
+  const sessionB = createMockStorage()
+  assert.equal(shouldShowPromoModal(sessionB), true)
+  assert.equal(shouldShowPromoBanner(sessionB), false)
+
+  const brokenStorage = {
+    getItem: () => {
+      throw new Error('Blocked')
+    },
+    setItem: () => {
+      throw new Error('Blocked')
+    },
+  }
+  assert.equal(shouldShowPromoModal(null), true)
+  assert.equal(shouldShowPromoModal(brokenStorage), true)
+  assert.equal(shouldShowPromoBanner(brokenStorage), false)
+  assert.equal(markPromoModalSeen(brokenStorage), false)
+  assert.equal(markPromoBannerDismissed(brokenStorage), false)
 })
 
 test('El archivo public/.htaccess existe e incluye ruteo pre-renderizado, 404 real y cabeceras de seguridad', () => {
