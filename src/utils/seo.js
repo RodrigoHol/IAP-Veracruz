@@ -84,14 +84,14 @@ const PROGRAM_SEO = {
     timeToComplete: null,
   },
   diplomados: {
-    title: 'Diplomados en Administración Pública | IAP Veracruz',
+    title: 'Diplomados y Estrategia Electoral 2027 | IAP Veracruz',
     description:
-      'Diplomados en Administración Pública del IAP Veracruz para profundizar en temas prioritarios de la gestión estatal y municipal mediante formación aplicada.',
+      'Diplomados del IAP Veracruz de 100 a 120 horas, destacando el Diplomado en Estrategia Electoral y Campañas 2027 (100 horas). Solicita informes e inscripción.',
   },
   microcredenciales: {
-    title: 'Microcredenciales para el Servicio Público | IAP Veracruz',
+    title: 'Microcredenciales y Cursos en Materia Electoral | IAP Veracruz',
     description:
-      'Microcredenciales y rutas cortas de formación del IAP Veracruz diseñadas para atender las necesidades cotidianas del servicio público en Veracruz.',
+      'Microcredenciales y cursos del IAP Veracruz en materia electoral: Comunicación política e IA, Derecho electoral, Fiscalización, Operación, Encuestas y Geografía electoral.',
   },
 }
 

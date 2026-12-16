@@ -118,33 +118,39 @@ const PROGRAM_CONTEXTS = {
   diplomados: {
     sectionLabel: 'Diplomados',
     subtitle: 'Consultas rápidas sobre Diplomados del IAP',
-    calloutText: '¿Te interesa un Diplomado? Escríbenos',
+    calloutText: '¿Te interesa el Diplomado 2027? Escríbenos',
     welcomeMessage:
-      '¡Hola! Estás viendo nuestra oferta de Diplomados. Elige una opción o pregúntanos por temarios, fechas e inscripciones.',
+      '¡Hola! Estás viendo nuestros Diplomados (100 a 120 horas), incluyendo el Diplomado en Estrategia Electoral y Campañas 2027. Elige una opción o pregúntanos directamente.',
     inputPlaceholder: 'Escribe tu duda sobre Diplomados...',
     defaultComposerMessage:
-      'Hola, me gustaría recibir informes sobre los Diplomados del IAP Veracruz.',
+      'Hola, me gustaría recibir informes sobre el Diplomado en Estrategia Electoral y Campañas 2027 del IAP Veracruz.',
     contextualOptions: [
-      COMMON_OPTIONS.diplomados,
       createOption(
-        'diplomados-temarios',
-        'Temarios, horas y modalidades',
-        'Detalles académicos, horarios y sede',
-        'Hola, quisiera conocer los temarios, duración y modalidades disponibles para los Diplomados.',
+        'diplomado-electoral-2027',
+        'Diplomado en Estrategia Electoral y Campañas 2027',
+        '100 horas · Inicio 2027 · Informes e inscripción',
+        'Hola, me gustaría recibir informes sobre el Diplomado en Estrategia Electoral y Campañas 2027 (100 horas) del IAP Veracruz.',
       ),
+      COMMON_OPTIONS.diplomados,
     ],
     generalOptions: [COMMON_OPTIONS.maestria, COMMON_OPTIONS.doctorado, COMMON_OPTIONS.general],
   },
   microcredenciales: {
-    sectionLabel: 'Microcredenciales y Cursos',
-    subtitle: 'Consultas rápidas sobre formación aplicada',
-    calloutText: '¿Buscas cursos o capacitación? Escríbenos',
+    sectionLabel: 'Microcredenciales y cursos',
+    subtitle: 'Consultas rápidas sobre cursos en materia electoral',
+    calloutText: '¿Buscas cursos en materia electoral? Escríbenos',
     welcomeMessage:
-      '¡Hola! Estás en Microcredenciales y Cursos. Selecciona una opción para recibir orientación sobre nuestra oferta de actualización.',
-    inputPlaceholder: 'Escribe tu duda sobre cursos...',
+      '¡Hola! Estás en Microcredenciales y cursos del IAP Veracruz. Elige una opción para recibir información sobre nuestros cursos en materia electoral.',
+    inputPlaceholder: 'Escribe qué curso te interesa...',
     defaultComposerMessage:
-      'Hola, me gustaría recibir informes sobre los cursos y microcredenciales del IAP Veracruz.',
+      'Hola, me gustaría recibir informes sobre los cursos en materia electoral de Microcredenciales y cursos del IAP Veracruz.',
     contextualOptions: [
+      createOption(
+        'cursos-electorales',
+        'Cursos en Materia Electoral',
+        'Comunicación política, derecho, fiscalización, operación, encuestas y mapeo',
+        'Hola, me gustaría recibir informes sobre los cursos en materia electoral del IAP Veracruz.',
+      ),
       COMMON_OPTIONS.cursos,
       createOption(
         'cursos-institucionales',

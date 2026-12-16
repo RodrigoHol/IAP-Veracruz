@@ -26,10 +26,41 @@ test('Los programas tienen slugs únicos y getProgramBySlug valida entradas corr
 
   assert.equal(getProgramBySlug('maestrias')?.title, 'Maestría en Administración Pública')
   assert.equal(getProgramBySlug('doctorado')?.title, 'Doctorado en Administración Pública')
-  assert.equal(getProgramBySlug('microcredenciales')?.title, 'Microcredenciales')
+  assert.equal(getProgramBySlug('microcredenciales')?.title, 'Microcredenciales y cursos')
   assert.equal(getProgramBySlug('inexistente'), undefined)
   assert.equal(getProgramBySlug(null), undefined)
   assert.equal(getProgramBySlug({}), undefined)
+})
+
+test('Diplomado 2027 (100 h) y los 6 cursos en materia electoral (sin duración) cumplen las reglas de la Fase 2', () => {
+  const diplomados = getProgramBySlug('diplomados')
+  assert.equal(diplomados.availability, 'available')
+  assert.match(diplomados.duration, /100 (?:y|a) 120 horas/)
+  assert.equal(diplomados.offerings.length, 1)
+  assert.equal(diplomados.offerings[0].title, 'Diplomado en Estrategia Electoral y Campañas 2027')
+  assert.equal(diplomados.offerings[0].duration, '100 horas')
+  assert.ok(sanitizeExternalUrl(buildWhatsAppUrl(diplomados.offerings[0].whatsappMessage)))
+
+  const microcredenciales = getProgramBySlug('microcredenciales')
+  assert.equal(microcredenciales.title, 'Microcredenciales y cursos')
+  assert.equal(microcredenciales.hideDuration, true)
+  assert.equal(microcredenciales.duration, null)
+  assert.deepEqual(
+    microcredenciales.offerings.map((item) => item.title),
+    [
+      'Comunicación política e IA para campañas',
+      'Derecho electoral',
+      'Fiscalización y gastos de campaña',
+      'Operación electoral y estructura electoral',
+      'Encuestas, opinión pública y análisis electoral',
+      'Mapeo y geografía electoral',
+    ],
+  )
+
+  for (const course of microcredenciales.offerings) {
+    assert.equal(course.duration, undefined, `El curso no debe incluir duración: ${course.title}`)
+    assert.ok(sanitizeExternalUrl(buildWhatsAppUrl(course.whatsappMessage)))
+  }
 })
 
 test('Los posgrados tienen oculta la tira pública de materias y no se expone en el catálogo público', () => {

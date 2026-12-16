@@ -1,9 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { getProgramBySlug } from '../data/programs'
 import { formatNumber, getCycleHours, getTotalSubjects } from '../utils/curriculum'
+import { buildWhatsAppUrl } from '../utils/whatsapp'
 import PreEnrollmentForm from '../components/PreEnrollmentForm.vue'
+import SocialIcon from '../components/SocialIcon.vue'
 
 const props = defineProps({
   slug: {
@@ -18,6 +20,31 @@ const totalSubjects = computed(() => program.value?.subjectCount ?? getTotalSubj
 const isCurriculumHidden = computed(
   () => program.value?.showCurriculum === false && cycleCount.value > 0,
 )
+const hasOfferings = computed(() => Boolean(program.value?.offerings?.length))
+const selectedOffering = ref('')
+
+watch(
+  () => props.slug,
+  () => {
+    const offerings = program.value?.offerings
+    selectedOffering.value =
+      offerings?.length === 1 ? offerings[0].title : program.value?.title || ''
+  },
+  { immediate: true },
+)
+
+const formProgramOptions = computed(() =>
+  hasOfferings.value
+    ? [...new Set([...program.value.offerings.map((item) => item.title), program.value.title])]
+    : [],
+)
+
+const selectOfferingForForm = (title) => {
+  selectedOffering.value = title
+  if (typeof document !== 'undefined') {
+    document.getElementById('novedades')?.scrollIntoView({ behavior: 'smooth' })
+  }
+}
 </script>
 
 <template>
@@ -34,13 +61,14 @@ const isCurriculumHidden = computed(
         <p class="eyebrow">{{ program.category }} · IAP Veracruz</p>
         <h1>{{ program.title }}</h1>
         <p class="detail-summary">{{ program.summary }}</p>
-        <div class="detail-meta">
-          <span><strong>Modalidad</strong>{{ program.modality || 'Por confirmar' }}</span>
+        <div v-if="!hasOfferings || (!program.hideDuration && program.duration) || program.period || program.modality || program.rvoe" class="detail-meta">
+          <span v-if="program.modality || !hasOfferings"><strong>Modalidad</strong>{{ program.modality || 'Por confirmar' }}</span>
+          <span v-if="hasOfferings && !program.hideDuration && program.duration"><strong>Duración</strong>{{ program.duration }}</span>
           <span v-if="program.period"><strong>Periodo</strong>{{ program.period }}</span>
           <span v-if="program.rvoe"><strong>RVOE</strong>{{ program.rvoe }}</span>
         </div>
         <a class="hero-link" href="#novedades">
-          {{ isCurriculumHidden ? 'Solicitar plan de estudios' : 'Recibir novedades' }}
+          {{ isCurriculumHidden ? 'Solicitar plan de estudios' : hasOfferings ? 'Solicitar información' : 'Recibir novedades' }}
           <span class="material-icon" aria-hidden="true">south</span>
         </a>
       </div>
@@ -51,12 +79,12 @@ const isCurriculumHidden = computed(
         <p class="section-kicker">Objetivo del programa</p>
         <p>{{ program.objective }}</p>
       </section>
-      <section v-else class="objective objective-pending">
+      <section v-else-if="!hasOfferings" class="objective objective-pending">
         <p class="section-kicker">Objetivo del programa</p>
         <p>La descripción oficial del objetivo se publicará cuando sea confirmada por el IAP.</p>
       </section>
 
-      <section class="facts-grid" aria-label="Información del programa">
+      <section v-if="!hasOfferings" class="facts-grid" aria-label="Información del programa">
         <article class="fact-card">
           <div class="fact-heading">
             <h2>Duración</h2>
@@ -85,7 +113,68 @@ const isCurriculumHidden = computed(
         </article>
       </section>
 
-      <section v-if="program.cycles.length && program.showCurriculum !== false" class="curriculum">
+      <section v-if="hasOfferings" class="offerings-section" :class="{ 'is-first': !program.objective }">
+        <div class="section-heading offerings-heading" :class="{ 'is-centered': !program.catalogHeading?.note }">
+          <div>
+            <p class="section-kicker">{{ program.catalogHeading?.kicker || program.category }}</p>
+            <h2>{{ program.catalogHeading?.title || program.title }}</h2>
+          </div>
+          <p v-if="program.catalogHeading?.note">{{ program.catalogHeading.note }}</p>
+        </div>
+
+        <div class="offerings-grid" :class="{ 'is-single': program.offerings.length === 1 }">
+          <article
+            v-for="offering in program.offerings"
+            :key="offering.id"
+            class="offering-card"
+          >
+            <div class="offering-main">
+              <div class="offering-copy">
+                <span v-if="offering.statusTone !== 'upcoming'" class="offering-status is-available">
+                  {{ offering.status }}
+                </span>
+                <h3>{{ offering.title }}</h3>
+                <p v-if="!program.hideDuration && offering.duration" class="offering-duration">
+                  <span class="material-icon" aria-hidden="true">calendar_month</span>
+                  <span>Duración: {{ offering.duration }}</span>
+                </p>
+                <p class="offering-summary">{{ offering.summary }}</p>
+              </div>
+              <span
+                class="offering-icon"
+                :class="`offering-icon--${offering.icon || 'school'}`"
+                aria-hidden="true"
+              >
+                <span class="material-icon">{{ offering.icon || 'school' }}</span>
+              </span>
+            </div>
+
+            <div class="offering-actions">
+              <button
+                class="offering-cta-primary"
+                type="button"
+                @click="selectOfferingForForm(offering.title)"
+              >
+                <span>Solicitar información</span>
+                <span class="material-icon" aria-hidden="true">south</span>
+              </button>
+              <a
+                class="offering-cta-whatsapp"
+                :href="buildWhatsAppUrl(offering.whatsappMessage)"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="`Pedir informes por WhatsApp sobre ${offering.title}`"
+              >
+                <SocialIcon network="whatsapp" />
+                <span>WhatsApp</span>
+                <span class="material-icon" aria-hidden="true">arrow_outward</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section v-else-if="program.cycles.length && program.showCurriculum !== false" class="curriculum">
         <div class="section-heading">
           <div>
             <p class="section-kicker">{{ program.curriculumTitle || 'Plan de estudios 2025' }}</p>
@@ -193,13 +282,19 @@ const isCurriculumHidden = computed(
         </div>
       </section>
 
-      <section v-else class="curriculum-pending">
+      <section v-else-if="!hasOfferings" class="curriculum-pending">
         <p class="section-kicker">Plan de estudios</p>
         <h2>Contenido académico en integración</h2>
         <p>El temario, los perfiles y la duración de este tipo de oferta se publicarán cuando el IAP confirme sus programas vigentes.</p>
       </section>
 
-      <PreEnrollmentForm :key="program.slug" :program-title="program.title" :request-curriculum="isCurriculumHidden" />
+      <PreEnrollmentForm
+        :key="program.slug"
+        :program-title="selectedOffering || program.title"
+        :program-options="formProgramOptions"
+        :request-curriculum="isCurriculumHidden"
+        :inquiry-mode="hasOfferings"
+      />
     </section>
   </div>
 </template>
@@ -745,8 +840,311 @@ h2 {
   line-height: 1.7;
 }
 
+.offerings-section {
+  padding-top: 2.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.offerings-section.is-first {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.offerings-heading.is-centered {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.offerings-heading > p {
+  max-width: 380px;
+}
+
+.offerings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.offerings-grid.is-single {
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+}
+
+.offering-card {
+  position: relative;
+  display: flex;
+  padding: 1.5rem 1.5rem 1.25rem;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-top: 2px solid var(--color-primary);
+  border-radius: 2px;
+  background: var(--color-surface);
+  transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.offering-card:hover {
+  border-color: var(--color-secondary-text);
+  box-shadow: 0 15px 34px rgba(24, 51, 47, 0.08);
+  transform: translateY(-2px);
+}
+
+.offering-main {
+  display: grid;
+  padding-bottom: 1.1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.offering-copy {
+  min-width: 0;
+}
+
+.offering-status {
+  display: inline-flex;
+  margin-bottom: 0.65rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: 2px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.offering-status.is-available {
+  border-left: 3px solid #d4aa72;
+  color: #fff;
+  background: var(--color-green);
+}
+
+.offering-icon {
+  position: relative;
+  display: grid;
+  width: 5.25rem;
+  height: 5.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-primary-text);
+  background: var(--color-surface-soft);
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.offering-icon::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 520ms ease;
+  pointer-events: none;
+  content: "";
+}
+
+.offering-icon .material-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 2.75rem;
+  transition: transform 240ms ease;
+}
+
+.offering-card:hover .offering-icon,
+.offering-card:focus-within .offering-icon {
+  border-color: var(--color-secondary);
+  color: #fff;
+  background: var(--color-primary);
+  box-shadow: 0 10px 22px rgba(122, 23, 55, 0.24);
+}
+
+.offering-card:hover .offering-icon::after,
+.offering-card:focus-within .offering-icon::after {
+  transform: translateX(120%);
+}
+
+.offering-card:hover .offering-icon--campaign .material-icon,
+.offering-card:focus-within .offering-icon--campaign .material-icon {
+  animation: icon-campaign 620ms ease-in-out;
+}
+
+.offering-card:hover .offering-icon--auto_awesome .material-icon,
+.offering-card:focus-within .offering-icon--auto_awesome .material-icon {
+  animation: icon-sparkle 700ms ease-in-out;
+}
+
+.offering-card:hover .offering-icon--gavel .material-icon,
+.offering-card:focus-within .offering-icon--gavel .material-icon {
+  transform-origin: 72% 72%;
+  animation: icon-gavel 680ms ease-in-out;
+}
+
+.offering-card:hover .offering-icon--account_balance .material-icon,
+.offering-card:focus-within .offering-icon--account_balance .material-icon {
+  animation: icon-balance 560ms ease-out;
+}
+
+.offering-card:hover .offering-icon--groups .material-icon,
+.offering-card:focus-within .offering-icon--groups .material-icon {
+  animation: icon-groups 600ms ease-in-out;
+}
+
+.offering-card:hover .offering-icon--bar_chart .material-icon,
+.offering-card:focus-within .offering-icon--bar_chart .material-icon {
+  transform-origin: bottom center;
+  animation: icon-chart 620ms ease-out;
+}
+
+.offering-card:hover .offering-icon--map .material-icon,
+.offering-card:focus-within .offering-icon--map .material-icon {
+  animation: icon-map 660ms ease-in-out;
+}
+
+@keyframes icon-campaign {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.1); }
+  50% { transform: rotate(10deg) scale(1.12); }
+  75% { transform: rotate(-6deg) scale(1.06); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes icon-sparkle {
+  0% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(20deg) scale(1.18); }
+  75% { transform: rotate(-8deg) scale(1.08); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes icon-gavel {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-28deg); }
+  45% { transform: rotate(12deg); }
+  65% { transform: rotate(-18deg); }
+  85% { transform: rotate(6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes icon-balance {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-5px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes icon-groups {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.15, 0.94); }
+  65% { transform: scale(0.96, 1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes icon-chart {
+  0% { transform: scaleY(0.75); }
+  50% { transform: scaleY(1.16); }
+  75% { transform: scaleY(0.96); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes icon-map {
+  0% { transform: perspective(180px) rotateY(0deg) scale(1); }
+  45% { transform: perspective(180px) rotateY(-24deg) scale(1.1); }
+  100% { transform: perspective(180px) rotateY(0deg) scale(1); }
+}
+
+.offering-copy h3 {
+  margin: 0 0 0.45rem;
+  color: var(--color-green-text);
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.offering-duration {
+  display: inline-flex;
+  margin: 0 0 0.65rem;
+  padding: 0.32rem 0.65rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  color: var(--color-green-text);
+  background: var(--color-surface-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.offering-duration .material-icon {
+  color: var(--color-secondary-text);
+  font-size: 1rem;
+}
+
+.offering-summary {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.offering-actions {
+  display: flex;
+  margin-top: auto;
+  padding-top: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.offering-cta-primary,
+.offering-cta-whatsapp {
+  display: inline-flex;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.offering-cta-primary {
+  border: 1px solid var(--color-primary);
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.offering-cta-primary:hover {
+  border-color: #61112b;
+  background: #61112b;
+}
+
+.offering-cta-whatsapp {
+  border: 1px solid var(--color-border);
+  color: var(--color-green-text);
+  background: var(--color-surface-soft);
+}
+
+.offering-cta-whatsapp:hover {
+  border-color: #25d366;
+  color: var(--color-primary-text);
+  background: var(--color-surface-muted);
+}
+
+.offering-cta-primary .material-icon,
+.offering-cta-whatsapp .material-icon {
+  font-size: 1rem;
+}
+
 @media (max-width: 820px) {
-  .cycles-grid {
+  .cycles-grid,
+  .offerings-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -813,6 +1211,34 @@ h2 {
   .curriculum-cta-primary,
   .curriculum-cta-secondary {
     justify-content: space-between;
+  }
+
+  .offerings-heading.is-centered {
+    align-items: center;
+  }
+
+  .offering-card {
+    padding: 1.35rem 1.2rem 1.1rem;
+  }
+
+  .offering-icon {
+    width: 4.1rem;
+    height: 4.1rem;
+  }
+
+  .offering-icon .material-icon {
+    font-size: 2.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offering-icon::after {
+    display: none;
+  }
+
+  .offering-card:hover .offering-icon .material-icon,
+  .offering-card:focus-within .offering-icon .material-icon {
+    animation: none;
   }
 }
 </style>
