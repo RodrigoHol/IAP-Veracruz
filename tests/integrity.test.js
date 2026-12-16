@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import test from 'node:test'
 import { councilOfficers, councilPresident, councilVocals } from '../src/data/council.js'
 import { archivedCurricula } from '../src/data/curriculaArchive.js'
-import { facilities, heroSlides } from '../src/data/institution.js'
+import { facilities, heroSlides, sectionBanners } from '../src/data/institution.js'
 import { getProgramBySlug, programs } from '../src/data/programs.js'
 import { siteInfo, socialLinks } from '../src/data/site.js'
 import { getCycleHours, getTotalSubjects } from '../src/utils/curriculum.js'
@@ -114,6 +114,8 @@ test('La URL de Material Symbols Outlined mantiene icon_names ordenados alfabét
 test('Todas las imágenes referenciadas en los datos existen en public/ y usan formato .webp', () => {
   const imagePaths = [
     ...programs.map((program) => program.image),
+    ...programs.map((program) => program.bannerImage),
+    ...Object.values(sectionBanners),
     ...heroSlides.map((slide) => slide.image),
     ...facilities.map((facility) => facility.image),
     MAESTRIA_PROMO.flyerImage,

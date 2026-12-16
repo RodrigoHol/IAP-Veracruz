@@ -8,6 +8,7 @@ export const programs = [
     title: 'Doctorado en Administración Pública',
     summary: 'Investigación avanzada para comprender y transformar las dinámicas gubernamentales.',
     image: 'images/salon-4.webp',
+    bannerImage: 'images/banner-investigacion.webp',
     imageAlt: 'Docente impartiendo sesión académica del Doctorado en Administración Pública en el IAP Veracruz',
     imagePosition: '50% 20%',
     availability: 'upcoming',
@@ -31,6 +32,7 @@ export const programs = [
     title: 'Maestría en Administración Pública',
     summary: 'Herramientas estratégicas para innovar en la gestión estatal.',
     image: 'images/salon-5.webp',
+    bannerImage: 'images/banner-profesionalizacion.webp',
     imageAlt: 'Estudiante de Maestría participando en clase en el IAP Veracruz',
     imagePosition: '50% 22%',
     availability: 'available',
@@ -55,6 +57,7 @@ export const programs = [
     summary:
       'Fortalece tu perfil directivo y técnico mediante diplomados especializados de 100 a 120 horas con enfoque aplicado a la gestión pública y los procesos electorales, destacando el Diplomado en Estrategia Electoral y Campañas 2027.',
     image: 'images/salon-6.webp',
+    bannerImage: 'images/banner-diplomados.webp',
     imageAlt: 'Participante en sesión académica de Diplomados en el IAP Veracruz',
     imagePosition: '50% 20%',
     availability: 'available',
@@ -92,6 +95,7 @@ export const programs = [
     summary:
       'Cursos y microcredenciales de actualización en materia electoral y servicio público con herramientas de aplicación inmediata.',
     image: 'images/salon-2.webp',
+    bannerImage: 'images/banner-institucional.webp',
     imageAlt: 'Aula equipada para microcredenciales y cursos de profesionalización en el IAP Veracruz',
     imagePosition: '50% 50%',
     availability: 'upcoming',

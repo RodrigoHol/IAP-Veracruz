@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import PhotoPlaceholder from '../components/PhotoPlaceholder.vue'
+import PageBanner from '../components/PageBanner.vue'
+import { sectionBanners } from '../data/institution'
 import { sanitizeExternalUrl, sanitizeText } from '../utils/security'
 
 const searchQuery = ref('')
@@ -26,16 +27,11 @@ const filteredPublications = computed(() => {
 
 <template>
   <div class="page">
-    <header class="library-hero">
-      <div class="page-shell library-hero-inner">
-        <div>
-          <p class="eyebrow">Biblioteca virtual IAP</p>
-          <h1>Conocimiento para transformar la gestión pública.</h1>
-          <p>Publicaciones y recursos sobre administración pública, gestión municipal y derecho administrativo.</p>
-        </div>
-        <PhotoPlaceholder label="Espacio bibliográfico y sala de lectura" variant="library" />
-      </div>
-    </header>
+    <PageBanner :image="sectionBanners.library">
+      <p class="eyebrow">Biblioteca virtual IAP</p>
+      <h1>Conocimiento para transformar la gestión pública.</h1>
+      <p class="hero-lead">Publicaciones y recursos sobre administración pública, gestión municipal y derecho administrativo.</p>
+    </PageBanner>
 
     <section class="page-shell library-content">
       <div class="catalog-heading">
@@ -97,27 +93,10 @@ const filteredPublications = computed(() => {
   margin: 0 auto;
 }
 
-.library-hero {
-  padding: 5.2rem 0;
-  color: #fff;
-  background: var(--color-green);
-}
-
-.library-hero-inner {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  align-items: center;
-  gap: 3rem;
-}
-
-.library-hero-inner :deep(.photo-placeholder) {
-  min-height: 300px;
-}
-
 .eyebrow,
 .section-kicker {
   margin: 0 0 0.75rem;
-  color: #d4aa72;
+  color: var(--banner-kicker);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -134,15 +113,16 @@ h3 {
 h1 {
   max-width: 850px;
   margin: 0;
-  font-size: clamp(2.7rem, 5.6vw, 4.7rem);
+  color: var(--banner-heading);
+  font-size: clamp(2.5rem, 5vw, 4.1rem);
   letter-spacing: -0.05em;
   line-height: 1.05;
 }
 
-.library-hero .page-shell > p:last-child {
+.hero-lead {
   max-width: 620px;
   margin: 1rem 0 0;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--banner-copy);
   line-height: 1.7;
 }
 
@@ -285,19 +265,6 @@ select {
 @media (max-width: 600px) {
   .page-shell {
     width: calc(100% - 2rem);
-  }
-
-  .library-hero {
-    padding: 3.7rem 0;
-  }
-
-  .library-hero-inner {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
-  .library-hero-inner :deep(.photo-placeholder) {
-    min-height: 240px;
   }
 
   .library-content {

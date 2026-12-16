@@ -127,3 +127,10 @@ export const principles = [
       'Ética pública, transparencia, responsabilidad y vocación de servicio como guía cotidiana.',
   },
 ]
+
+export const sectionBanners = {
+  about: 'images/banner-conocenos.webp',
+  professionalization: 'images/banner-profesionalizacion.webp',
+  library: 'images/banner-investigacion.webp',
+  contact: 'images/banner-contacto.webp',
+}

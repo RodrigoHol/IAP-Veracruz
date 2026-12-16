@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { getProgramBySlug } from '../data/programs'
 import { formatNumber, getCycleHours, getTotalSubjects } from '../utils/curriculum'
 import { buildWhatsAppUrl } from '../utils/whatsapp'
+import PageBanner from '../components/PageBanner.vue'
 import PreEnrollmentForm from '../components/PreEnrollmentForm.vue'
 import SocialIcon from '../components/SocialIcon.vue'
 
@@ -49,30 +50,28 @@ const selectOfferingForForm = (title) => {
 
 <template>
   <div v-if="program" class="page">
-    <header class="detail-hero">
-      <div class="page-shell">
-        <nav class="breadcrumbs" aria-label="Ruta de navegación">
-          <RouterLink to="/">Inicio</RouterLink>
-          <span aria-hidden="true">/</span>
-          <RouterLink to="/profesionalizacion">Profesionalización</RouterLink>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{{ program.category }}</span>
-        </nav>
-        <p class="eyebrow">{{ program.category }} · IAP Veracruz</p>
-        <h1>{{ program.title }}</h1>
-        <p class="detail-summary">{{ program.summary }}</p>
-        <div v-if="!hasOfferings || (!program.hideDuration && program.duration) || program.period || program.modality || program.rvoe" class="detail-meta">
-          <span v-if="program.modality || !hasOfferings"><strong>Modalidad</strong>{{ program.modality || 'Por confirmar' }}</span>
-          <span v-if="hasOfferings && !program.hideDuration && program.duration"><strong>Duración</strong>{{ program.duration }}</span>
-          <span v-if="program.period"><strong>Periodo</strong>{{ program.period }}</span>
-          <span v-if="program.rvoe"><strong>RVOE</strong>{{ program.rvoe }}</span>
-        </div>
-        <a class="hero-link" href="#novedades">
-          {{ isCurriculumHidden ? 'Solicitar plan de estudios' : hasOfferings ? 'Solicitar información' : 'Recibir novedades' }}
-          <span class="material-icon" aria-hidden="true">south</span>
-        </a>
+    <PageBanner :image="program.bannerImage" compact>
+      <nav class="breadcrumbs" aria-label="Ruta de navegación">
+        <RouterLink to="/">Inicio</RouterLink>
+        <span aria-hidden="true">/</span>
+        <RouterLink to="/profesionalizacion">Profesionalización</RouterLink>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ program.category }}</span>
+      </nav>
+      <p class="eyebrow">{{ program.category }} · IAP Veracruz</p>
+      <h1>{{ program.title }}</h1>
+      <p class="detail-summary">{{ program.summary }}</p>
+      <div v-if="!hasOfferings || (!program.hideDuration && program.duration) || program.period || program.modality || program.rvoe" class="detail-meta">
+        <span v-if="program.modality || !hasOfferings"><strong>Modalidad</strong>{{ program.modality || 'Por confirmar' }}</span>
+        <span v-if="hasOfferings && !program.hideDuration && program.duration"><strong>Duración</strong>{{ program.duration }}</span>
+        <span v-if="program.period"><strong>Periodo</strong>{{ program.period }}</span>
+        <span v-if="program.rvoe"><strong>RVOE</strong>{{ program.rvoe }}</span>
       </div>
-    </header>
+      <a class="hero-link" href="#novedades">
+        {{ isCurriculumHidden ? 'Solicitar plan de estudios' : hasOfferings ? 'Solicitar información' : 'Recibir novedades' }}
+        <span class="material-icon" aria-hidden="true">south</span>
+      </a>
+    </PageBanner>
 
     <section class="page-shell detail-content">
       <section v-if="program.objective" class="objective">
@@ -305,36 +304,33 @@ const selectOfferingForForm = (title) => {
   margin: 0 auto;
 }
 
-.detail-hero {
-  padding: 2rem 0 4.5rem;
-  color: #fff;
-  background:
-    radial-gradient(ellipse at 90% 20%, rgba(186, 134, 74, 0.19), transparent 33%),
-    var(--color-primary);
-}
-
 .breadcrumbs {
   display: flex;
-  margin-bottom: 3rem;
+  margin-bottom: 2.2rem;
   flex-wrap: wrap;
   gap: 0.55rem;
-  color: rgba(255, 255, 255, 0.64);
+  color: var(--banner-muted);
   font-size: 0.73rem;
 }
 
 .breadcrumbs a {
-  color: #fff;
+  color: var(--banner-heading);
+  font-weight: 600;
   text-decoration: none;
 }
 
 .eyebrow,
 .section-kicker {
   margin: 0 0 0.75rem;
-  color: #d4aa72;
+  color: var(--color-secondary-text);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+.eyebrow {
+  color: var(--banner-kicker);
 }
 
 h1,
@@ -347,14 +343,15 @@ h3 {
 h1 {
   max-width: 900px;
   margin: 0;
-  font-size: clamp(2.8rem, 5.8vw, 4.6rem);
+  color: var(--banner-heading);
+  font-size: clamp(2.6rem, 5.4vw, 4.2rem);
   letter-spacing: -0.05em;
 }
 
 .detail-summary {
   max-width: 670px;
   margin: 1rem 0 0;
-  color: rgba(255, 255, 255, 0.76);
+  color: var(--banner-copy);
   font-size: 1rem;
   line-height: 1.7;
 }
@@ -370,12 +367,13 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 0.75rem;
+  color: var(--banner-copy);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .detail-meta strong {
-  color: #f0c991;
+  color: var(--banner-kicker);
   font-size: 0.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -384,8 +382,9 @@ h1 {
 .hero-link {
   display: inline-flex;
   margin-top: 1.5rem;
-  gap: 1rem;
-  color: #f0c991;
+  gap: 0.65rem;
+  align-items: center;
+  color: var(--banner-accent);
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
@@ -1170,12 +1169,8 @@ h2 {
     width: calc(100% - 2rem);
   }
 
-  .detail-hero {
-    padding: 1.5rem 0 3.5rem;
-  }
-
   .breadcrumbs {
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
   }
 
   .detail-content {

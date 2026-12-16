@@ -1,17 +1,17 @@
 <script setup>
+import PageBanner from '../components/PageBanner.vue'
 import SocialIcon from '../components/SocialIcon.vue'
+import { sectionBanners } from '../data/institution'
 import { siteInfo, socialLinks } from '../data/site'
 </script>
 
 <template>
   <div class="page">
-    <header class="contact-hero">
-      <div class="page-shell">
-        <p class="eyebrow">IAP Veracruz</p>
-        <h1>Estamos para orientarte.</h1>
-        <p>Comunícate con el Instituto para recibir información sobre los programas y servicios.</p>
-      </div>
-    </header>
+    <PageBanner :image="sectionBanners.contact">
+      <p class="eyebrow">IAP Veracruz</p>
+      <h1>Estamos para orientarte.</h1>
+      <p class="hero-lead">Comunícate con el Instituto para recibir información sobre los programas y servicios.</p>
+    </PageBanner>
 
     <section class="page-shell contact-content">
       <div class="contact-details">
@@ -111,18 +111,10 @@ import { siteInfo, socialLinks } from '../data/site'
   margin: 0 auto;
 }
 
-.contact-hero {
-  padding: 5rem 0;
-  color: #fff;
-  background:
-    radial-gradient(ellipse at 82% 12%, rgba(186, 134, 74, 0.18), transparent 35%),
-    var(--color-green);
-}
-
 .eyebrow,
 .section-kicker {
   margin: 0 0 0.75rem;
-  color: #d6ad79;
+  color: var(--banner-kicker);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -138,12 +130,14 @@ h2 {
 
 h1 {
   margin: 0;
+  color: var(--banner-heading);
   font-size: clamp(3rem, 5.5vw, 4.6rem);
 }
 
-.contact-hero .page-shell > p:last-child {
+.hero-lead {
   max-width: 560px;
-  color: rgba(255, 255, 255, 0.72);
+  margin: 1rem 0 0;
+  color: var(--banner-copy);
   line-height: 1.7;
 }
 
@@ -344,10 +338,6 @@ iframe {
 @media (max-width: 650px) {
   .page-shell {
     width: calc(100% - 2rem);
-  }
-
-  .contact-hero {
-    padding: 3.7rem 0;
   }
 
   .contact-content {
