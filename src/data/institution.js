@@ -1,3 +1,5 @@
+import { MAESTRIA_PROMO } from '../utils/promo.js'
+
 export const heroSlides = [
   {
     image: 'images/fachada-1.webp',
@@ -20,15 +22,16 @@ export const heroSlides = [
 export const admissionsNotices = [
   {
     id: 'admissions',
+    type: 'banner',
     category: 'Admisiones',
-    kicker: 'Fechas de inscripción',
-    title: 'Prepárate para tu siguiente etapa profesional.',
-    description:
-      'Las fechas de la próxima convocatoria se publicarán cuando el calendario oficial esté disponible.',
-    statusLabel: 'Próxima convocatoria',
-    statusValue: 'Próximamente',
-    linkLabel: 'Llamar para informes',
-    linkTo: '/contacto',
+    title: 'Maestría en Administración Pública — Inscríbete aquí',
+    bannerImage: 'images/banner-maestria-inscripcion.webp',
+    bannerWidth: 1600,
+    bannerHeight: 450,
+    bannerAlt:
+      'Maestría en Administración Pública del IAP Veracruz — Inscríbete, clic aquí. Atención al 228 237 08 93 y en iapveracruz.edu.mx',
+    externalUrl: MAESTRIA_PROMO.enrollmentUrl,
+    linkAriaLabel: 'Inscribirse a la Maestría en Administración Pública en el formulario oficial',
   },
   {
     id: 'general',

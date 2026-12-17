@@ -1,9 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { admissionsNotices as notices } from '../data/institution'
+import { sanitizeExternalUrl } from '../utils/security'
 
+const baseUrl = import.meta.env.BASE_URL
 const activeIndex = ref(0)
 const activeNotice = computed(() => notices[activeIndex.value])
+const activeExternalUrl = computed(() => sanitizeExternalUrl(activeNotice.value?.externalUrl))
 
 const showNotice = (index) => {
   activeIndex.value = index
@@ -21,27 +24,50 @@ const moveNotice = (offset) => {
         <article
           :key="activeNotice.id"
           class="admissions-card"
+          :class="{ 'is-banner': activeNotice.type === 'banner' }"
           aria-live="polite"
           aria-roledescription="diapositiva"
           :aria-label="`Aviso ${activeIndex + 1} de ${notices.length}`"
         >
-          <div class="admissions-marker">
-            <span class="marker-dot"></span>
-            <span>{{ activeNotice.category }}</span>
-          </div>
-          <div class="admissions-copy">
-            <p class="section-kicker">{{ activeNotice.kicker }}</p>
-            <h2 :id="`notice-title-${activeNotice.id}`">{{ activeNotice.title }}</h2>
-            <p>{{ activeNotice.description }}</p>
-          </div>
-          <div class="admissions-action">
-            <span class="status-label">{{ activeNotice.statusLabel }}</span>
-            <span class="status-value">{{ activeNotice.statusValue }}</span>
-            <RouterLink :to="activeNotice.linkTo" class="admissions-link">
-              {{ activeNotice.linkLabel }}
-              <span class="material-icon" aria-hidden="true">arrow_outward</span>
-            </RouterLink>
-          </div>
+          <template v-if="activeNotice.type === 'banner' && activeNotice.bannerImage">
+            <h2 :id="`notice-title-${activeNotice.id}`" class="visually-hidden">{{ activeNotice.title }}</h2>
+            <a
+              v-if="activeExternalUrl"
+              class="admissions-banner-link"
+              :href="activeExternalUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="activeNotice.linkAriaLabel || activeNotice.title"
+            >
+              <img
+                class="admissions-banner-image"
+                :src="`${baseUrl}${activeNotice.bannerImage}`"
+                :alt="activeNotice.bannerAlt || activeNotice.title"
+                :width="activeNotice.bannerWidth"
+                :height="activeNotice.bannerHeight"
+                decoding="async"
+              />
+            </a>
+          </template>
+          <template v-else>
+            <div class="admissions-marker">
+              <span class="marker-dot"></span>
+              <span>{{ activeNotice.category }}</span>
+            </div>
+            <div class="admissions-copy">
+              <p class="section-kicker">{{ activeNotice.kicker }}</p>
+              <h2 :id="`notice-title-${activeNotice.id}`">{{ activeNotice.title }}</h2>
+              <p>{{ activeNotice.description }}</p>
+            </div>
+            <div class="admissions-action">
+              <span class="status-label">{{ activeNotice.statusLabel }}</span>
+              <span class="status-value">{{ activeNotice.statusValue }}</span>
+              <RouterLink :to="activeNotice.linkTo" class="admissions-link">
+                {{ activeNotice.linkLabel }}
+                <span class="material-icon" aria-hidden="true">arrow_outward</span>
+              </RouterLink>
+            </div>
+          </template>
         </article>
       </Transition>
 
@@ -86,14 +112,50 @@ const moveNotice = (offset) => {
 
 .admissions-card {
   display: grid;
-  min-height: 190px;
-  padding: 2rem 2.25rem;
+  min-height: 0;
+  aspect-ratio: 32 / 9;
+  padding: 2.25rem 2.75rem;
   grid-template-columns: 0.7fr 1.7fr 0.9fr;
   align-items: center;
   gap: 2rem;
   border: 1px solid rgba(24, 51, 47, 0.09);
   background: var(--color-surface);
   box-shadow: 0 14px 42px rgba(24, 51, 47, 0.055);
+}
+
+.admissions-card.is-banner {
+  display: block;
+  min-height: 0;
+  aspect-ratio: 32 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.admissions-card.is-banner:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 18px 46px rgba(24, 51, 47, 0.11);
+}
+
+.admissions-banner-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.admissions-banner-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms ease;
+}
+
+.admissions-card.is-banner:hover .admissions-banner-image {
+  transform: scale(1.008);
 }
 
 .admissions-marker {
@@ -143,7 +205,7 @@ h2 {
 
 .admissions-action {
   display: flex;
-  min-height: 93px;
+  min-height: 120px;
   padding-left: 1.7rem;
   flex-direction: column;
   justify-content: center;
@@ -249,14 +311,43 @@ h2 {
   transform: translateY(-6px);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .admissions-card {
-    padding: 1.7rem;
-    grid-template-columns: 1fr 2fr;
+    padding: 1.5rem 1.75rem;
+    grid-template-columns: 0.65fr 1.65fr 0.95fr;
+    gap: 1.25rem;
   }
 
-  .admissions-marker {
-    grid-column: 1 / -1;
+  .admissions-card.is-banner {
+    padding: 0;
+  }
+
+  .admissions-action {
+    min-height: 96px;
+    padding-left: 1.2rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .admissions-card {
+    aspect-ratio: auto;
+    min-height: 220px;
+    padding: 1.5rem;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .admissions-card.is-banner {
+    aspect-ratio: 32 / 9;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .admissions-action {
+    min-height: unset;
+    padding: 1.2rem 0 0;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
   }
 }
 
@@ -267,19 +358,6 @@ h2 {
 
   .admissions {
     padding-top: 1rem;
-  }
-
-  .admissions-card {
-    padding: 1.5rem;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-
-  .admissions-action {
-    min-height: unset;
-    padding: 1.2rem 0 0;
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
   }
 }
 </style>

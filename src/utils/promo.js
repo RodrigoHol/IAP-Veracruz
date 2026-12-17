@@ -14,6 +14,12 @@ export const MAESTRIA_PROMO = {
   ctaLabel: 'Inscríbete ya',
   bannerCtaLabel: 'Inscríbete',
   bannerText: 'Maestría en Administración Pública · Inicio de clases: 9 de enero',
+  bannerTickerItems: [
+    'Maestría en Administración Pública',
+    'Inicio de clases: 9 de enero de 2027',
+    'Inscripciones abiertas · Modalidad presencial en Xalapa',
+    '53 años de excelencia académica',
+  ],
   secondaryLabel: 'Ver información del programa',
   secondaryRoute: '/profesionalizacion/maestrias',
   enrollmentUrl: 'https://forms.gle/Luw9P7PEWsaR5z658',

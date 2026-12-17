@@ -19,9 +19,10 @@ export const programs = [
     curriculumTitle: 'ESTRUCTURA CURRICULAR DEL PLAN DE ESTUDIOS DOCTORADO 2025',
     objective: null,
     duration: '4 ciclos académicos, de acuerdo con el plan de estudios 2025. Próximo periodo: agosto.',
-    admissionProfile: null,
+    admissionProfile:
+      'Dirigido a personas con grado de maestría en Administración Pública o áreas afines, con interés en la investigación aplicada, el análisis de políticas públicas y el fortalecimiento de las instituciones gubernamentales.',
     graduateProfile:
-      'Al concluir el Doctorado en Administración Pública, la persona egresada será capaz de generar investigación original y conocimiento de alto nivel sobre el Estado, el gobierno y la gestión pública en los ámbitos federal, estatal y municipal. Contará con el rigor teórico, jurídico y metodológico necesario para analizar políticas públicas, evaluar instituciones gubernamentales y formular propuestas innovadoras para la toma de decisiones estratégicas en el sector público, la academia y organismos especializados, contribuyendo con ética y responsabilidad social al fortalecimiento democrático y al desarrollo institucional.',
+      'Al egresar, contará con rigor teórico, jurídico y metodológico para generar investigación original, evaluar políticas públicas y formular propuestas estratégicas que fortalezcan las instituciones con ética pública.',
     cycleCount: 4,
     subjectCount: 12,
     cycles: [],
@@ -43,9 +44,10 @@ export const programs = [
       'Formar profesionales altamente capacitados para participar en la innovación y el desarrollo teórico-práctico de las ciencias Administrativas, profundizando específicamente en los problemas y retos que enfrenten en la actualidad la Administración Pública del Gobierno Estatal.',
     duration: '18 materias y 5 cuatrimestres en dos años.',
     cycleUnit: 'cuatrimestres',
-    admissionProfile: null,
+    admissionProfile:
+      'Dirigido a personas con licenciatura en áreas sociales, jurídicas, económicas o afines, interesadas en fortalecer su liderazgo directivo, la planeación estratégica y la gestión en el ámbito estatal y municipal.',
     graduateProfile:
-      'Al concluir la Maestría en Administración Pública, la persona egresada contará con una formación teórico-práctica sólida para analizar, diseñar y evaluar políticas públicas, presupuestos y procesos de gestión estatal y municipal con estricto apego al marco jurídico vigente. Será capaz de liderar estrategias de modernización administrativa, fiscalización y administración para resultados mediante nuevas tecnologías y herramientas de planeación, ejerciendo el servicio público con sentido de organización, independencia de juicio, vocación propositiva y un alto compromiso ético hacia la ciudadanía.',
+      'Al egresar, contará con formación teórico-práctica para diseñar, dirigir y evaluar políticas públicas, presupuestos y procesos de modernización estatal y municipal con apego jurídico y compromiso ético.',
     cycleCount: 5,
     subjectCount: 18,
     cycles: [],

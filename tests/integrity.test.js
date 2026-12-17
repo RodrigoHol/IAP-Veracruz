@@ -6,6 +6,7 @@ import { councilOfficers, councilPresident, councilVocals } from '../src/data/co
 import { archivedCurricula } from '../src/data/curriculaArchive.js'
 import {
   acervoSections,
+  admissionsNotices,
   facilities,
   heroSlides,
   homeAcervoMedia,
@@ -82,6 +83,14 @@ test('Los posgrados tienen oculta la tira pública de materias y no se expone en
   assert.equal(doctorado.subjectCount, getTotalSubjects(archivedCurricula.doctorado.cycles))
   assert.equal(maestria.cycleCount, archivedCurricula.maestrias.cycles.length)
   assert.equal(maestria.subjectCount, getTotalSubjects(archivedCurricula.maestrias.cycles))
+
+  for (const program of [doctorado, maestria]) {
+    assert.equal(typeof program.admissionProfile, 'string')
+    assert.equal(typeof program.graduateProfile, 'string')
+    assert.ok(program.admissionProfile.length >= 150 && program.admissionProfile.length <= 260)
+    assert.ok(program.graduateProfile.length >= 150 && program.graduateProfile.length <= 260)
+    assert.ok(Math.abs(program.admissionProfile.length - program.graduateProfile.length) <= 30)
+  }
 })
 
 test('Las sumas reales de horas HD/HI y total de materias coinciden con curriculumTotals', () => {
@@ -125,6 +134,7 @@ test('Todas las imágenes referenciadas en los datos existen en public/ y usan f
     ...Object.values(sectionBanners),
     ...heroSlides.map((slide) => slide.image),
     ...facilities.map((facility) => facility.image),
+    ...admissionsNotices.filter((notice) => notice.bannerImage).map((notice) => notice.bannerImage),
     MAESTRIA_PROMO.flyerImage,
     homeAcervoMedia.image,
     'images/sello-53-anos.webp',
@@ -221,6 +231,12 @@ test('WhatsApp Business genera enlaces seguros y opciones contextuales según la
 
 test('El anuncio emergente y cintillo de Maestría respetan una única aparición por sesión y URL segura', () => {
   assert.equal(sanitizeExternalUrl(MAESTRIA_PROMO.enrollmentUrl), 'https://forms.gle/Luw9P7PEWsaR5z658')
+  assert.equal(Array.isArray(MAESTRIA_PROMO.bannerTickerItems), true)
+  assert.ok(MAESTRIA_PROMO.bannerTickerItems.length >= 2)
+
+  const primaryNotice = admissionsNotices[0]
+  assert.equal(primaryNotice?.type, 'banner')
+  assert.equal(sanitizeExternalUrl(primaryNotice?.externalUrl), MAESTRIA_PROMO.enrollmentUrl)
 
   const createMockStorage = () => {
     const store = new Map()

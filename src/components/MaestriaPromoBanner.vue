@@ -14,9 +14,25 @@ const { isBannerVisible, dismissPromoBanner } = useMaestriaPromo()
       aria-label="Aviso de inscripción a la Maestría en Administración Pública"
     >
       <div class="promo-banner-inner">
-        <div class="promo-banner-copy">
-          <span class="promo-banner-dot" aria-hidden="true"></span>
-          <p>{{ MAESTRIA_PROMO.bannerText }}</p>
+        <div class="promo-banner-marquee">
+          <div class="promo-marquee-track">
+            <div class="promo-marquee-group">
+              <template v-for="repeatIndex in 2" :key="`primary-${repeatIndex}`">
+                <span v-for="(item, itemIndex) in MAESTRIA_PROMO.bannerTickerItems" :key="`p-${repeatIndex}-${itemIndex}`" class="promo-marquee-item">
+                  <span class="promo-marquee-sep" aria-hidden="true"></span>
+                  <span>{{ item }}</span>
+                </span>
+              </template>
+            </div>
+            <div class="promo-marquee-group" aria-hidden="true">
+              <template v-for="repeatIndex in 2" :key="`clone-${repeatIndex}`">
+                <span v-for="(item, itemIndex) in MAESTRIA_PROMO.bannerTickerItems" :key="`c-${repeatIndex}-${itemIndex}`" class="promo-marquee-item">
+                  <span class="promo-marquee-sep"></span>
+                  <span>{{ item }}</span>
+                </span>
+              </template>
+            </div>
+          </div>
         </div>
 
         <div class="promo-banner-actions">
@@ -26,8 +42,7 @@ const { isBannerVisible, dismissPromoBanner } = useMaestriaPromo()
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span>{{ MAESTRIA_PROMO.bannerCtaLabel }}</span>
-            <span class="material-icon" aria-hidden="true">arrow_outward</span>
+            {{ MAESTRIA_PROMO.bannerCtaLabel }}
           </a>
           <button
             class="promo-banner-close"
@@ -45,7 +60,7 @@ const { isBannerVisible, dismissPromoBanner } = useMaestriaPromo()
 
 <style scoped>
 .promo-top-banner {
-  border-bottom: 1px solid rgba(186, 134, 74, 0.4);
+  border-bottom: 1px solid rgba(186, 134, 74, 0.45);
   color: #fff;
   background: #122a27;
 }
@@ -53,35 +68,58 @@ const { isBannerVisible, dismissPromoBanner } = useMaestriaPromo()
 .promo-banner-inner {
   display: flex;
   width: min(var(--content-width), calc(100% - 3rem));
-  min-height: 44px;
+  min-height: 46px;
   margin: 0 auto;
-  padding: 0.45rem 0;
+  padding: 0.4rem 0;
   align-items: center;
   justify-content: space-between;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
-.promo-banner-copy {
-  display: flex;
+.promo-banner-marquee {
+  flex: 1;
   min-width: 0;
-  align-items: center;
-  gap: 0.55rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
-.promo-banner-dot {
-  width: 7px;
-  height: 7px;
+.promo-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: promo-marquee 24s linear infinite;
+}
+
+.promo-top-banner:hover .promo-marquee-track,
+.promo-top-banner:focus-within .promo-marquee-track {
+  animation-play-state: paused;
+}
+
+.promo-marquee-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.promo-marquee-item {
+  display: inline-flex;
+  padding-right: 1.4rem;
+  align-items: center;
+  gap: 0.7rem;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.promo-marquee-sep {
+  width: 6px;
+  height: 6px;
   flex: 0 0 auto;
   border-radius: 50%;
   background: #d4aa72;
-}
-
-.promo-banner-copy p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1.35;
 }
 
 .promo-banner-actions {
@@ -93,25 +131,33 @@ const { isBannerVisible, dismissPromoBanner } = useMaestriaPromo()
 
 .promo-banner-cta {
   display: inline-flex;
-  min-height: 30px;
-  padding: 0 0.75rem;
+  min-height: 32px;
+  padding: 0 1.1rem;
   align-items: center;
-  gap: 0.3rem;
-  border-radius: 3px;
+  justify-content: center;
+  border: 1px solid rgba(226, 191, 143, 0.45);
+  border-radius: 999px;
   color: #fff;
   background: #7a1737;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   text-decoration: none;
-  transition: background-color 160ms ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(122, 23, 55, 0.35);
+  animation: promo-cta-vibe 3.2s ease-in-out infinite;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
-.promo-banner-cta:hover {
+.promo-banner-cta:hover,
+.promo-banner-cta:focus-visible {
+  animation-play-state: paused;
+  border-color: #e2bf8f;
   background: #61112b;
-}
-
-.promo-banner-cta .material-icon {
-  font-size: 0.95rem;
+  transform: scale(1.03);
 }
 
 .promo-banner-close {
@@ -121,7 +167,7 @@ const { isBannerVisible, dismissPromoBanner } = useMaestriaPromo()
   padding: 0;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 3px;
+  border-radius: 50%;
   color: rgba(255, 255, 255, 0.82);
   background: transparent;
   cursor: pointer;
@@ -151,24 +197,85 @@ const { isBannerVisible, dismissPromoBanner } = useMaestriaPromo()
   opacity: 0;
 }
 
+@keyframes promo-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes promo-cta-vibe {
+  0%,
+  62%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 2px 10px rgba(122, 23, 55, 0.35), 0 0 0 0 rgba(212, 170, 114, 0);
+  }
+
+  68% {
+    transform: scale(1.045) rotate(-1.2deg);
+    box-shadow: 0 4px 14px rgba(122, 23, 55, 0.55), 0 0 0 4px rgba(212, 170, 114, 0.28);
+  }
+
+  74% {
+    transform: scale(1.045) rotate(1.2deg);
+  }
+
+  80% {
+    transform: scale(1.035) rotate(-0.8deg);
+  }
+
+  86% {
+    transform: scale(1.02) rotate(0.6deg);
+    box-shadow: 0 3px 12px rgba(122, 23, 55, 0.4), 0 0 0 7px rgba(212, 170, 114, 0);
+  }
+}
+
 @media (max-width: 640px) {
   .promo-banner-inner {
     width: calc(100% - 2rem);
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.65rem;
   }
 
-  .promo-banner-copy {
-    flex: 1 1 100%;
+  .promo-marquee-item {
+    padding-right: 1.1rem;
+    font-size: 0.76rem;
   }
 
-  .promo-banner-actions {
-    width: 100%;
-    justify-content: space-between;
+  .promo-banner-cta {
+    min-height: 30px;
+    padding: 0 0.9rem;
+    font-size: 0.73rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .promo-banner-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .promo-marquee-track {
+    width: 100%;
+    animation: none;
+  }
+
+  .promo-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  .promo-marquee-group {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .promo-banner-cta {
+    animation: none;
+  }
+
   .promo-banner-enter-active,
   .promo-banner-leave-active {
     transition: none;
