@@ -43,11 +43,11 @@ Acciones implementables directamente en el repositorio antes de la siguiente sub
   - Integrar `EducationalOrganization` en `index.html` con:
     - `name`: `"Instituto de Administración Pública del Estado de Veracruz, A.C."`
     - `alternateName`: `["IAP Veracruz", "IAP"]`
-    - `url`: `"https://iapveracruz.edu.mx"`
+    - `url`: `"https://iapveracruz.edu.mx/"`
     - `foundingDate`: `"1973"`
     - `telephone`: `"+52-228-237-0893"`
     - `address`: Colmerillo No. 3, Nuevo Xalapa, CP `91097`, Xalapa-Enríquez, Veracruz, México.
-    - `sameAs`: enlaces oficiales a Instagram, Facebook y TikTok.
+    - `sameAs`: enlaces oficiales a Instagram, Facebook, TikTok y YouTube.
   - Integrar `EducationalOccupationalProgram` / `Course` en las fichas de **Maestría en Administración Pública** y **Doctorado en Administración Pública**.
 - [x] **Etiquetas Open Graph y Twitter Cards (`index.html`):**
   - Configurar `og:type`, `og:title`, `og:description`, `og:url`, `og:locale="es_MX"` y `og:image` (`1200×630`) para que al compartir cualquier enlace en WhatsApp, Facebook o LinkedIn se muestre una tarjeta institucional limpia.
@@ -74,14 +74,20 @@ Durante la auditoría en producción sobre `https://iapveracruz.edu.mx` se detec
 3. **Ausencia de notificación proactiva a buscadores alternativos:**
    - Sin alta en **Bing Webmaster Tools** ni envío vía **IndexNow**, motores basados en el índice de Bing (**DuckDuckGo**, **Yahoo**, **Ecosia**, **Copilot**) y buscadores independientes (**Brave Search**) dependen exclusivamente de descubrimiento pasivo por enlaces externos, el cual fallaba al recibir `404` en `/`.
 
-### Lista de verificación inmediata tras fusionar y desplegar `main`
+### Lista de verificación tras fusionar y desplegar `main` *(estado al 2026-12-17)*
 
-1. Verificar con `curl -I https://iapveracruz.edu.mx/` y `curl -I https://iapveracruz.edu.mx/acervo` que ambas rutas respondan **`HTTP/1.1 200 OK`** (sin `noindex`).
-2. Confirmar que `https://iapveracruz.edu.mx/7a1737c4e9b24f81a6d03e5f8c91b4e2.txt` responda **`200 OK`** y que el paso de **IndexNow** en GitHub Actions haya notificado las 9 URLs (o ejecutar `npm run seo:indexnow` localmente).
-3. En **Google Search Console**: inspeccionar `https://iapveracruz.edu.mx/`, pulsar **Probar URL publicada** y luego **Solicitar indexación**; reenviar `https://iapveracruz.edu.mx/sitemap.xml` para que Google sustituya `/conocenos` por `/` en los resultados de marca.
-4. En **Bing Webmaster Tools** (`bing.com/webmasters`): importar la propiedad en 1 clic desde Google Search Console (o proporcionar la meta etiqueta `msvalidate.01` para integrarla en `index.html`) y enviar `https://iapveracruz.edu.mx/sitemap.xml`. Esto alimenta a **Bing, DuckDuckGo, Yahoo, Ecosia y Copilot**.
-5. En **Brave Search** (`search.brave.com`): habilitar *Web Discovery Project* en el navegador o asegurar enlaces entrantes válidos desde redes oficiales e `inap.mx` hacia `https://iapveracruz.edu.mx/` (ahora con `200 OK`).
-6. Solicitar al **INAP (`inap.mx`)** actualizar el enlace del IAP Veracruz hacia `https://iapveracruz.edu.mx/` para competir por el primer lugar en Google frente al directorio del INAP.
+- [x] **Despliegue automático `main` → Hostinger operativo:** workflow `.github/workflows/deploy-hostinger.yml` ejecutado con éxito. *(Nota operativa: el secreto `FTP_SERVER` debe usar la IP FTP directa de Hostinger sin `ftp://`, evitando el dominio detrás del CDN `hcdn`.)*
+- [x] **Verificación HTTP en vivo confirmada (`2026-12-17`):**
+  - `https://iapveracruz.edu.mx/` responde **`200 OK`** (`robots: index, follow`, `canonical` a `/`, título oficial y JSON-LD `WebPage`).
+  - `https://iapveracruz.edu.mx/index.html` redirige con **`301`** hacia `/`.
+  - Las 9 rutas públicas canónicas (`/`, `/conocenos`, `/profesionalizacion`, `/profesionalizacion/maestrias`, `/profesionalizacion/doctorado`, `/profesionalizacion/diplomados`, `/profesionalizacion/microcredenciales`, `/acervo`, `/contacto`) responden **`200 OK`**.
+  - `https://iapveracruz.edu.mx/biblioteca` redirige con **`301`** hacia `/acervo`.
+  - `https://iapveracruz.edu.mx/7a1737c4e9b24f81a6d03e5f8c91b4e2.txt`, `/robots.txt` y `/sitemap.xml` responden **`200 OK`**.
+  - Rutas inexistentes responden **`404 Not Found`** real (`noindex, follow`, sin `og:url`).
+- [ ] **IndexNow:** confirmar en **GitHub → Actions** que el paso `Notificar URLs a IndexNow` aceptó las 9 URLs (o ejecutar `npm run seo:indexnow` localmente).
+- [ ] **Google Search Console:** inspeccionar `https://iapveracruz.edu.mx/` (**Probar URL publicada** → **Solicitar indexación**), solicitar indexación también para `/acervo` y `/profesionalizacion/diplomados`, y reenviar `https://iapveracruz.edu.mx/sitemap.xml` para que Google sustituya `/conocenos` por `/` en los resultados.
+- [ ] **Bing Webmaster Tools (`bing.com/webmasters`):** importar la propiedad en 1 clic desde Google Search Console (o integrar la meta etiqueta `msvalidate.01` en `index.html`) y confirmar el envío de `https://iapveracruz.edu.mx/sitemap.xml` (cubre **Bing, DuckDuckGo, Yahoo, Ecosia y Copilot**).
+- [ ] **INAP (`inap.mx`) y Brave Search:** solicitar al INAP actualizar el enlace del IAP Veracruz hacia `https://iapveracruz.edu.mx/` para pasar del #2 al #1 en Google y reforzar el descubrimiento orgánico en **Brave Search**.
 
 ---
 
@@ -89,9 +95,8 @@ Durante la auditoría en producción sobre `https://iapveracruz.edu.mx` se detec
 
 Ejecutar en cuanto termine la propagación DNS y `https://iapveracruz.edu.mx` muestre el candado SSL en verde:
 
-- [ ] **Consolidar URL canónica única en Hostinger:**
-  - Verificar que `http://iapveracruz.edu.mx`, `http://www.iapveracruz.edu.mx` y `https://www.iapveracruz.edu.mx` redirijan con código `301` hacia `https://iapveracruz.edu.mx` (evita dividir la autoridad entre variantes con y sin `www`).
-  - Confirmar que **Forzar HTTPS** esté activo en **Seguridad → SSL** de Hostinger.
+- [x] **Consolidar URL canónica única en Hostinger:**
+  - Verificado en producción (`2026-12-17`): `http://iapveracruz.edu.mx` y `https://www.iapveracruz.edu.mx` redirigen con código `301` hacia `https://iapveracruz.edu.mx`, `/index.html` redirige `301` a `/`, y el certificado SSL está activo.
 - [ ] **Registrar en Google Search Console ([search.google.com/search-console](https://search.google.com/search-console)):**
   - Dar de alta la propiedad de tipo **Dominio** (`iapveracruz.edu.mx`) mediante verificación `TXT` en la zona DNS de Hostinger.
   - Enviar `https://iapveracruz.edu.mx/sitemap.xml` en el apartado **Sitemaps**.
@@ -144,9 +149,13 @@ Pautas para las siguientes etapas de crecimiento del sitio (Fase 6: *Servicios E
 
 ---
 
-## 7. Orden sugerido de ejecución inmediata
+## 7. Punto de reanudación actual *(Persistencia — 2026-12-17)*
 
-1. Esperar confirmación de propagación DNS y **SSL en verde** en `https://iapveracruz.edu.mx`.
-2. Configurar redirección `www` → sin `www` + **Forzar HTTPS** en Hostinger.
-3. Registrar y verificar el dominio en **Google Search Console** y vincular `https://iapveracruz.edu.mx` en **Google Maps**.
-4. Implementar la **Fase 1** (`robots.txt`, `sitemap.xml`, `canonical`, `Schema.org` y Open Graph) sobre la rama `develop`, compilar `dist/`, subir a Hostinger, fusionar a `main` y enviar el `sitemap.xml` en Search Console.
+- **Estado en producción (`main` → Hostinger):** Fases 1 a 5 completas, fusionadas y verificadas en vivo sobre `https://iapveracruz.edu.mx/` (incluyendo HTTP `200 OK` en la portada, pre-renderizado de rutas, redirecciones `301`, archivo de verificación de IndexNow y `404` real).
+- **Situación observada en Google:** el dominio ya aparece en el puesto #2 debajo de `inap.mx`, pero mostrando `/conocenos` por el `404` histórico que devolvía `/`. Con la raíz ya corregida a `200 OK`, queda pendiente solicitar la re-indexación para que Google promueva `/` y competir por el #1.
+- **Siguientes acciones pendientes (en orden exacto al retomar desde laptop):**
+  1. **Google Search Console:** inspeccionar `https://iapveracruz.edu.mx/` (**Probar URL publicada** → **Solicitar indexación**), solicitar indexación para `/acervo` y `/profesionalizacion/diplomados`, y reenviar `https://iapveracruz.edu.mx/sitemap.xml`.
+  2. **Bing Webmaster Tools:** importar la propiedad desde Google Search Console (o integrar la meta etiqueta `msvalidate.01` en `index.html`) y verificar `sitemap.xml` para habilitar visibilidad en Bing, DuckDuckGo, Yahoo, Ecosia y Copilot.
+  3. **Confirmar IndexNow:** revisar el log del paso `Notificar URLs a IndexNow` en GitHub Actions o ejecutar `npm run seo:indexnow` desde la terminal.
+  4. **Google Business Profile, redes oficiales e `inap.mx`:** asegurar que todos los perfiles y la ficha del INAP enlacen a `https://iapveracruz.edu.mx/`.
+  5. *(Opcional)* **Sincronizar ramas locales:** ejecutar `git checkout main && git pull origin main && git checkout develop && git merge main && git push origin develop` para eliminar el aviso de *"commits behind"* en GitHub.
