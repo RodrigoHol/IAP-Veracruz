@@ -3,6 +3,12 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import test from 'node:test'
 import {
+  INDEXNOW_KEY,
+  INDEXNOW_KEY_FILE,
+  INDEXNOW_KEY_LOCATION,
+  buildIndexNowPayload,
+} from '../src/utils/indexnow.js'
+import {
   buildCanonicalUrl,
   buildOrganizationJsonLd,
   getRouteSeo,
@@ -62,7 +68,10 @@ test('index.html incluye canonical, Open Graph, Twitter Cards y JSON-LD Educatio
   assert.deepEqual(parsed, buildOrganizationJsonLd())
 
   const org = parsed['@graph'].find((node) => node['@type'] === 'EducationalOrganization')
+  const website = parsed['@graph'].find((node) => node['@type'] === 'WebSite')
   assert.equal(org.name, 'Instituto de Administración Pública del Estado de Veracruz, A.C.')
+  assert.equal(org.url, `${SITE_URL}/`)
+  assert.equal(website?.url, `${SITE_URL}/`)
   assert.deepEqual(org.alternateName, ['IAP Veracruz', 'IAP'])
   assert.equal(org.foundingDate, '1973')
   assert.equal(org.telephone, '+52-228-237-0893')
@@ -111,7 +120,25 @@ test('getRouteSeo genera títulos, descripciones, canonicals y JSON-LD académic
 
   assert.equal(getRouteSeo({ name: 'acervo' }).canonicalUrl, `${SITE_URL}/acervo`)
 
+  const homeSeo = getRouteSeo({ name: 'home' })
+  const homeWebPage = homeSeo.structuredData?.['@graph']?.find((node) => node['@type'] === 'WebPage')
+  assert.equal(homeWebPage?.url, `${SITE_URL}/`)
+
   const notFoundSeo = getRouteSeo({ name: 'not-found' })
   assert.equal(notFoundSeo.robots, 'noindex, follow')
   assert.equal(notFoundSeo.canonicalUrl, null)
+})
+
+test('IndexNow cuenta con archivo de clave válido en public/ y payload completo para rutas canónicas', () => {
+  const keyFilePath = resolve(publicDir, INDEXNOW_KEY_FILE)
+  assert.equal(existsSync(keyFilePath), true, `Falta public/${INDEXNOW_KEY_FILE}`)
+  assert.equal(readFileSync(keyFilePath, 'utf8').trim(), INDEXNOW_KEY)
+
+  const payload = buildIndexNowPayload()
+  assert.equal(payload.host, 'iapveracruz.edu.mx')
+  assert.equal(payload.key, INDEXNOW_KEY)
+  assert.equal(payload.keyLocation, INDEXNOW_KEY_LOCATION)
+  assert.equal(payload.urlList.length, PUBLIC_ROUTES.length)
+  assert.equal(new Set(payload.urlList).size, PUBLIC_ROUTES.length)
+  assert.ok(payload.urlList.includes(`${SITE_URL}/`))
 })

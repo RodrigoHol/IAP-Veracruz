@@ -22,7 +22,7 @@ const ROUTE_SEO = {
   home: {
     title: 'IAP Veracruz | Instituto de Administración Pública del Estado de Veracruz',
     description:
-      'Portal oficial del Instituto de Administración Pública del Estado de Veracruz, A.C. (IAP Veracruz). Maestría, Doctorado, Diplomados y Microcredenciales para fortalecer el servicio público en Xalapa y Veracruz.',
+      'Portal oficial del Instituto de Administración Pública del Estado de Veracruz (IAP Veracruz). Maestría, Doctorado, Diplomados y cursos en Xalapa, Veracruz.',
     canonicalPath: '/',
     ogType: 'website',
   },
@@ -110,7 +110,7 @@ export const buildOrganizationJsonLd = () => ({
       '@id': `${SITE_URL}/#organization`,
       name: siteInfo.name,
       alternateName: siteInfo.alternateNames,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       logo: {
         '@type': 'ImageObject',
         url: `${SITE_URL}/images/iap-logo.png`,
@@ -133,7 +133,7 @@ export const buildOrganizationJsonLd = () => ({
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       name: siteInfo.brandName,
       alternateName: siteInfo.name,
       inLanguage: 'es-MX',
@@ -224,17 +224,42 @@ export const getRouteSeo = (route) => {
 
   const preset = ROUTE_SEO[routeName] || ROUTE_SEO['not-found']
   const canonicalUrl = buildCanonicalUrl(preset.canonicalPath)
-  const structuredData = preset.breadcrumbName
-    ? {
-        '@context': 'https://schema.org',
-        '@graph': [
-          buildBreadcrumbJsonLd([
-            { name: 'Inicio', url: `${SITE_URL}/` },
-            { name: preset.breadcrumbName, url: canonicalUrl },
-          ]),
-        ],
-      }
-    : null
+  let structuredData = null
+  if (routeName === 'home') {
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE_URL}/#webpage`,
+          url: `${SITE_URL}/`,
+          name: preset.title,
+          description: preset.description,
+          inLanguage: 'es-MX',
+          isPartOf: {
+            '@id': `${SITE_URL}/#website`,
+          },
+          about: {
+            '@id': `${SITE_URL}/#organization`,
+          },
+          primaryImageOfPage: {
+            '@type': 'ImageObject',
+            url: DEFAULT_OG_IMAGE,
+          },
+        },
+      ],
+    }
+  } else if (preset.breadcrumbName) {
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildBreadcrumbJsonLd([
+          { name: 'Inicio', url: `${SITE_URL}/` },
+          { name: preset.breadcrumbName, url: canonicalUrl },
+        ]),
+      ],
+    }
+  }
 
   return {
     title: preset.title,
@@ -306,7 +331,7 @@ export const applyRouteSeo = (route) => {
   upsertMetaTag('meta[property="og:type"]', { property: 'og:type' }, seo.ogType)
   upsertMetaTag('meta[property="og:title"]', { property: 'og:title' }, seo.title)
   upsertMetaTag('meta[property="og:description"]', { property: 'og:description' }, seo.description)
-  upsertMetaTag('meta[property="og:url"]', { property: 'og:url' }, seo.canonicalUrl || `${SITE_URL}/`)
+  upsertMetaTag('meta[property="og:url"]', { property: 'og:url' }, seo.canonicalUrl)
   upsertMetaTag('meta[property="og:image"]', { property: 'og:image' }, seo.ogImage)
   upsertMetaTag('meta[property="og:image:alt"]', { property: 'og:image:alt' }, seo.ogImageAlt)
 

@@ -27,7 +27,7 @@ Acciones implementables directamente en el repositorio antes de la siguiente sub
 
   Sitemap: https://iapveracruz.edu.mx/sitemap.xml
   ```
-- [x] **Crear `public/sitemap.xml`** con las 9 rutas públicas canónicas del sitio:
+- [x] **Crear `public/sitemap.xml`** con las 9 rutas públicas canónicas del sitio (actualizadas al `2026-12-16`):
   - `https://iapveracruz.edu.mx/`
   - `https://iapveracruz.edu.mx/conocenos`
   - `https://iapveracruz.edu.mx/profesionalizacion`
@@ -35,7 +35,7 @@ Acciones implementables directamente en el repositorio antes de la siguiente sub
   - `https://iapveracruz.edu.mx/profesionalizacion/maestrias`
   - `https://iapveracruz.edu.mx/profesionalizacion/diplomados`
   - `https://iapveracruz.edu.mx/profesionalizacion/microcredenciales`
-  - `https://iapveracruz.edu.mx/biblioteca`
+  - `https://iapveracruz.edu.mx/acervo`
   - `https://iapveracruz.edu.mx/contacto`
 - [x] **Metadatos dinámicos y Canonical por ruta (`src/router/index.js` y `index.html`):**
   - Además de actualizar `document.title` en `router.afterEach`, actualizar dinámicamente `<meta name="description">` y `<link rel="canonical" href="https://iapveracruz.edu.mx/...">` según cada vista y programa.
@@ -53,6 +53,35 @@ Acciones implementables directamente en el repositorio antes de la siguiente sub
   - Configurar `og:type`, `og:title`, `og:description`, `og:url`, `og:locale="es_MX"` y `og:image` (`1200×630`) para que al compartir cualquier enlace en WhatsApp, Facebook o LinkedIn se muestre una tarjeta institucional limpia.
 - [x] **Evolución recomendada (v1.1) — Pre-renderizado estático (*Prerendering / SSG*):**
   - Compilar HTML estático por cada ruta durante `npm run build` para que Google y WhatsApp reciban desde el primer milisegundo el `<h1>`, `<title>`, descripción y contenido real sin esperar a que se ejecute JavaScript (y evitar respuestas tipo *Soft 404* en rutas inexistentes).
+- [x] **Auditoría Fase 5 — Corrección de raíz (`/`), `WebPage` JSON-LD e IndexNow:**
+  - Corregido `public/.htaccess` para servir explícitamente `index.html` con **HTTP `200 OK`** en la raíz (`/`) y consolidar `/index.html` hacia `/` (`301`).
+  - Integrado esquema `WebPage` en `/` (`src/utils/seo.js`), refuerzo de marca en el eyebrow del Hero (`IAP Veracruz · Servicio público`), descripción optimizada de portada y limpieza de `og:url` en `404.html`.
+  - Implementado **IndexNow** (`public/7a1737c4e9b24f81a6d03e5f8c91b4e2.txt`, `src/utils/indexnow.js`, `npm run seo:indexnow` y paso automático post-despliegue en `.github/workflows/deploy-hostinger.yml`).
+
+---
+
+## 2.1 Hallazgos de la Auditoría Técnica (Fase 5 — Diciembre 2026)
+
+Durante la auditoría en producción sobre `https://iapveracruz.edu.mx` se detectaron los factores exactos que explicaban por qué **Google mostraba `/conocenos` en lugar de `/`**, y por qué **Bing, DuckDuckGo, Yahoo, Ecosia y Brave no indexaban el portal**:
+
+1. **Causa raíz crítica — La portada `/` respondía `HTTP/1.1 404 Not Found` con `noindex`:**
+   - En `public/.htaccess`, `RewriteCond %{REQUEST_FILENAME} -f` es falso para `/` (directorio raíz) y la regla `^(.+)$` no coincide con cadena vacía, por lo que las peticiones a `/` caían en el catch-all `RewriteRule ^ - [R=404,L]` y devolvían `404.html` (`<meta name="robots" content="noindex, follow" />` y `<title>Página no encontrada | IAP Veracruz</title>`).
+   - Para usuarios con JavaScript habilitado, Vue Router montaba la portada sobre el `404.html` ocultando el error visualmente; sin embargo, Googlebot, Bingbot, DuckDuckGo, Yahoo, Ecosia, Brave y las vistas previas de redes sociales recibían **HTTP 404 + `noindex`**.
+   - **Impacto directo:** Google descartaba `/` y posicionaba `/conocenos` (que sí respondía `200 OK`); el resto de buscadores desechaba el dominio completo al encontrar `404` + `noindex` en la página principal.
+   - **Solución aplicada:** Regla `RewriteRule ^$ index.html [L]` en `public/.htaccess` antes del catch-all 404, además de redirección `301` desde `/index.html` condicionada por `THE_REQUEST`.
+2. **Desfase entre despliegue de `main` y cambios de la Fase 4 (`/acervo`):**
+   - En producción, `/acervo` devolvía `404` mientras `/biblioteca` seguía devolviendo `200` porque las Fases 1–4 permanecían en `develop` pendientes de fusión y despliegue a `main`.
+3. **Ausencia de notificación proactiva a buscadores alternativos:**
+   - Sin alta en **Bing Webmaster Tools** ni envío vía **IndexNow**, motores basados en el índice de Bing (**DuckDuckGo**, **Yahoo**, **Ecosia**, **Copilot**) y buscadores independientes (**Brave Search**) dependen exclusivamente de descubrimiento pasivo por enlaces externos, el cual fallaba al recibir `404` en `/`.
+
+### Lista de verificación inmediata tras fusionar y desplegar `main`
+
+1. Verificar con `curl -I https://iapveracruz.edu.mx/` y `curl -I https://iapveracruz.edu.mx/acervo` que ambas rutas respondan **`HTTP/1.1 200 OK`** (sin `noindex`).
+2. Confirmar que `https://iapveracruz.edu.mx/7a1737c4e9b24f81a6d03e5f8c91b4e2.txt` responda **`200 OK`** y que el paso de **IndexNow** en GitHub Actions haya notificado las 9 URLs (o ejecutar `npm run seo:indexnow` localmente).
+3. En **Google Search Console**: inspeccionar `https://iapveracruz.edu.mx/`, pulsar **Probar URL publicada** y luego **Solicitar indexación**; reenviar `https://iapveracruz.edu.mx/sitemap.xml` para que Google sustituya `/conocenos` por `/` en los resultados de marca.
+4. En **Bing Webmaster Tools** (`bing.com/webmasters`): importar la propiedad en 1 clic desde Google Search Console (o proporcionar la meta etiqueta `msvalidate.01` para integrarla en `index.html`) y enviar `https://iapveracruz.edu.mx/sitemap.xml`. Esto alimenta a **Bing, DuckDuckGo, Yahoo, Ecosia y Copilot**.
+5. En **Brave Search** (`search.brave.com`): habilitar *Web Discovery Project* en el navegador o asegurar enlaces entrantes válidos desde redes oficiales e `inap.mx` hacia `https://iapveracruz.edu.mx/` (ahora con `200 OK`).
+6. Solicitar al **INAP (`inap.mx`)** actualizar el enlace del IAP Veracruz hacia `https://iapveracruz.edu.mx/` para competir por el primer lugar en Google frente al directorio del INAP.
 
 ---
 

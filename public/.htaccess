@@ -16,6 +16,10 @@ ErrorDocument 404 /404.html
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^_pages(?:/|$) - [R=404,L]
 
+  # Consolidar /index.html hacia la raíz canónica / (301 solo en petición externa)
+  RewriteCond %{THE_REQUEST} \s/+index\.html(?:[\s?]|$) [NC]
+  RewriteRule ^index\.html$ / [R=301,L]
+
   # Redirecciones permanentes de rutas heredadas
   RewriteRule ^profesionalizacion/cursos/?$ /profesionalizacion/microcredenciales [R=301,L]
   RewriteRule ^biblioteca/?$ /acervo [R=301,L]
@@ -23,6 +27,9 @@ ErrorDocument 404 /404.html
   # Normalizar barra final en rutas no raíz hacia URL canónica (301)
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Servir la portada pre-renderizada en la raíz (HTTP 200)
+  RewriteRule ^$ index.html [L]
 
   # Servir archivos reales directamente (assets, robots.txt, sitemap.xml, favicon.png, etc.)
   RewriteCond %{REQUEST_FILENAME} -f

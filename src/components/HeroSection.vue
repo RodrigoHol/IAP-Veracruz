@@ -46,7 +46,7 @@ onBeforeUnmount(() => {
   <section id="inicio" class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> Veracruz · Servicio público</p>
+        <p class="eyebrow"><span></span> IAP Veracruz · Servicio público</p>
         <h1>Formación que fortalece <em>lo público.</em></h1>
         <p class="hero-description">
           Somos una institución dedicada a la profesionalización de las personas del sector público, para fortalecer la gestión gubernamental en Veracruz.
