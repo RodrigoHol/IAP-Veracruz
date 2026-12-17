@@ -181,27 +181,27 @@ const ROUTE_CONTEXTS = {
     ],
     generalOptions: [COMMON_OPTIONS.general],
   },
-  library: {
-    sectionLabel: 'Biblioteca Virtual y Publicaciones',
-    subtitle: 'Consultas sobre acervo y publicaciones',
-    calloutText: '¿Consultas sobre la Biblioteca? Escríbenos',
+  acervo: {
+    sectionLabel: 'Acervo de información',
+    subtitle: 'Consultas sobre Transforma Veracruz, Cápsulas y Biblioteca',
+    calloutText: '¿Dudas sobre la revista Transforma Veracruz? Escríbenos',
     welcomeMessage:
-      '¡Hola! Estás en la Biblioteca Virtual del IAP Veracruz. ¿Buscas publicaciones, acervo o información sobre nuestra revista?',
-    inputPlaceholder: 'Escribe tu consulta sobre publicaciones...',
+      '¡Hola! Estás en el Acervo de información del IAP Veracruz. Podemos orientarte sobre la convocatoria de la revista Transforma Veracruz (recepción antes de la segunda semana de enero de 2027), Cápsulas y Biblioteca virtual.',
+    inputPlaceholder: 'Escribe tu consulta sobre el Acervo o la revista...',
     defaultComposerMessage:
-      'Hola, me gustaría recibir información sobre la Biblioteca Virtual y publicaciones del IAP Veracruz.',
+      'Hola, me gustaría recibir orientación sobre el Acervo de información y la revista Transforma Veracruz del IAP Veracruz.',
     contextualOptions: [
       createOption(
-        'biblioteca-acervo',
-        'Publicaciones y acervo',
-        'Consulta de títulos y recursos disponibles',
-        'Hola, me gustaría recibir información sobre las publicaciones y recursos de la Biblioteca Virtual del IAP Veracruz.',
+        'acervo-revista',
+        'Revista Transforma Veracruz',
+        'Orientación sobre participación antes de la segunda semana de enero de 2027',
+        'Hola, me gustaría recibir orientación sobre la convocatoria de la revista Transforma Veracruz del IAP Veracruz.',
       ),
       createOption(
-        'biblioteca-revista',
-        'Revista del IAP Veracruz',
-        'Información editorial y envío de artículos',
-        'Hola, quisiera recibir información sobre la revista del IAP Veracruz y cómo consultar o enviar artículos.',
+        'acervo-capsulas-biblioteca',
+        'Cápsulas y Biblioteca virtual',
+        'Información sobre próximos lanzamientos y recursos del acervo',
+        'Hola, me gustaría recibir información sobre las próximas Cápsulas y la Biblioteca virtual del Acervo de información del IAP Veracruz.',
       ),
     ],
     generalOptions: [

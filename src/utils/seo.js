@@ -14,7 +14,7 @@ export const PUBLIC_ROUTES = [
   '/profesionalizacion/maestrias',
   '/profesionalizacion/diplomados',
   '/profesionalizacion/microcredenciales',
-  '/biblioteca',
+  '/acervo',
   '/contacto',
 ]
 
@@ -42,13 +42,13 @@ const ROUTE_SEO = {
     ogType: 'website',
     breadcrumbName: 'Profesionalización',
   },
-  library: {
-    title: 'Biblioteca Virtual | IAP Veracruz',
+  acervo: {
+    title: 'Acervo de Información y Revista Transforma Veracruz | IAP Veracruz',
     description:
-      'Biblioteca virtual del Instituto de Administración Pública de Veracruz: publicaciones y recursos sobre administración pública, gestión municipal y derecho administrativo.',
-    canonicalPath: '/biblioteca',
+      'Acervo de información del IAP Veracruz: Cápsulas de divulgación, convocatoria abierta de la revista Transforma Veracruz y Biblioteca virtual.',
+    canonicalPath: '/acervo',
     ogType: 'website',
-    breadcrumbName: 'Biblioteca virtual',
+    breadcrumbName: 'Acervo de información',
   },
   contact: {
     title: 'Contacto y Ubicación en Xalapa | IAP Veracruz',

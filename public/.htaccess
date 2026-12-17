@@ -16,8 +16,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^_pages(?:/|$) - [R=404,L]
 
-  # Redirección permanente de ruta heredada
+  # Redirecciones permanentes de rutas heredadas
   RewriteRule ^profesionalizacion/cursos/?$ /profesionalizacion/microcredenciales [R=301,L]
+  RewriteRule ^biblioteca/?$ /acervo [R=301,L]
 
   # Normalizar barra final en rutas no raíz hacia URL canónica (301)
   RewriteCond %{REQUEST_FILENAME} !-d

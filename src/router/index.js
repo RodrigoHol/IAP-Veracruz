@@ -34,7 +34,8 @@ export const routes = [
         ? true
         : { name: 'not-found' },
   },
-  { path: '/biblioteca', name: 'library', component: LibraryView, meta: { title: 'Biblioteca virtual' } },
+  { path: '/acervo', name: 'acervo', component: LibraryView, meta: { title: 'Acervo de información' } },
+  { path: '/biblioteca', redirect: { name: 'acervo' } },
   { path: '/contacto', name: 'contact', component: ContactView, meta: { title: 'Contacto' } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView, meta: { title: 'Página no encontrada' } },
 ]

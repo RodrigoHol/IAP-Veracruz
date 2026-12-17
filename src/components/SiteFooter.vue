@@ -16,7 +16,7 @@ const baseUrl = import.meta.env.BASE_URL
       <nav class="footer-nav" aria-label="Navegación del pie de página">
         <RouterLink to="/conocenos">Conócenos</RouterLink>
         <RouterLink to="/profesionalizacion">Profesionalización</RouterLink>
-        <RouterLink to="/biblioteca">Biblioteca</RouterLink>
+        <RouterLink to="/acervo">Acervo de información</RouterLink>
         <RouterLink to="/contacto">Contacto</RouterLink>
       </nav>
 

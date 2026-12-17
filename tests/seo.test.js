@@ -79,7 +79,7 @@ test('getRouteSeo genera títulos, descripciones, canonicals y JSON-LD académic
     { name: 'program-detail', params: { slug: 'doctorado' } },
     { name: 'program-detail', params: { slug: 'diplomados' } },
     { name: 'program-detail', params: { slug: 'microcredenciales' } },
-    { name: 'library' },
+    { name: 'acervo' },
     { name: 'contact' },
   ]
 
@@ -108,6 +108,8 @@ test('getRouteSeo genera títulos, descripciones, canonicals y JSON-LD académic
     assert.ok(programNode['@type'].includes('Course'))
     assert.equal(programNode.provider['@id'], `${SITE_URL}/#organization`)
   }
+
+  assert.equal(getRouteSeo({ name: 'acervo' }).canonicalUrl, `${SITE_URL}/acervo`)
 
   const notFoundSeo = getRouteSeo({ name: 'not-found' })
   assert.equal(notFoundSeo.robots, 'noindex, follow')

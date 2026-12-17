@@ -4,7 +4,14 @@ import { resolve } from 'node:path'
 import test from 'node:test'
 import { councilOfficers, councilPresident, councilVocals } from '../src/data/council.js'
 import { archivedCurricula } from '../src/data/curriculaArchive.js'
-import { facilities, heroSlides, sectionBanners } from '../src/data/institution.js'
+import {
+  acervoSections,
+  facilities,
+  heroSlides,
+  homeAcervoMedia,
+  revistaConvocatoria,
+  sectionBanners,
+} from '../src/data/institution.js'
 import { getProgramBySlug, programs } from '../src/data/programs.js'
 import { officialChannels, siteInfo, socialLinks } from '../src/data/site.js'
 import { getCycleHours, getTotalSubjects } from '../src/utils/curriculum.js'
@@ -119,6 +126,7 @@ test('Todas las imágenes referenciadas en los datos existen en public/ y usan f
     ...heroSlides.map((slide) => slide.image),
     ...facilities.map((facility) => facility.image),
     MAESTRIA_PROMO.flyerImage,
+    homeAcervoMedia.image,
     'images/sello-53-anos.webp',
   ]
 
@@ -168,7 +176,7 @@ test('WhatsApp Business genera enlaces seguros y opciones contextuales según la
     { route: { name: 'program-detail', params: { slug: 'diplomados' } }, expectContextual: true, keyword: 'Diplomados' },
     { route: { name: 'program-detail', params: { slug: 'microcredenciales' } }, expectContextual: true, keyword: 'Cursos' },
     { route: { name: 'professionalization' }, expectContextual: true, keyword: 'Maestría' },
-    { route: { name: 'library' }, expectContextual: true, keyword: 'Biblioteca' },
+    { route: { name: 'acervo' }, expectContextual: true, keyword: 'Transforma Veracruz' },
     { route: { name: 'about' }, expectContextual: true, keyword: 'institucional' },
     { route: { name: 'contact' }, expectContextual: true, keyword: 'atención' },
     { route: { name: 'home' }, expectContextual: false, keyword: 'Maestría' },
@@ -253,6 +261,26 @@ test('El anuncio emergente y cintillo de Maestría respetan una única aparició
   assert.equal(markPromoBannerDismissed(brokenStorage), false)
 })
 
+test('Acervo de información y revista Transforma Veracruz cumplen las reglas de la Fase 4', () => {
+  assert.deepEqual(
+    acervoSections.map((item) => item.hash),
+    ['#capsulas', '#Transforma-Veracruz', '#biblioteca-virtual'],
+  )
+  assert.equal(revistaConvocatoria.name, 'Transforma Veracruz')
+  assert.ok(sanitizeExternalUrl(buildWhatsAppUrl(revistaConvocatoria.whatsappMessage)))
+
+  const revistaTexts = [
+    revistaConvocatoria.badge,
+    revistaConvocatoria.receptionLabel,
+    revistaConvocatoria.receptionWindow,
+    revistaConvocatoria.lead,
+    revistaConvocatoria.pendingDetails,
+  ]
+  for (const text of revistaTexts) {
+    assert.equal(/fecha l[ií]mite/i.test(text), false, `No debe usar "Fecha límite": ${text}`)
+  }
+})
+
 test('El archivo public/.htaccess existe e incluye ruteo pre-renderizado, 404 real y cabeceras de seguridad', () => {
   const htaccessPath = resolve(publicDir, '.htaccess')
   assert.equal(existsSync(htaccessPath), true)
@@ -260,6 +288,7 @@ test('El archivo public/.htaccess existe e incluye ruteo pre-renderizado, 404 re
   const content = readFileSync(htaccessPath, 'utf8')
   assert.ok(content.includes('ErrorDocument 404 /404.html'))
   assert.ok(content.includes('_pages/$1.html'))
+  assert.ok(content.includes('RewriteRule ^biblioteca/?$ /acervo [R=301,L]'))
   assert.ok(content.includes('RewriteRule ^ - [R=404,L]'))
   assert.ok(content.includes('(?!well-known/)'))
   assert.ok(content.includes("frame-ancestors 'none'"))
