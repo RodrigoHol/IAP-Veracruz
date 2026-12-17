@@ -98,6 +98,10 @@ test('getRouteSeo genera títulos, descripciones, canonicals y JSON-LD académic
   for (const route of routeInputs) {
     const seo = getRouteSeo(route)
     assert.ok(seo.title.length >= 20, `Título demasiado corto para ${route.name}`)
+    assert.ok(
+      seo.title.length <= 65,
+      `Título demasiado largo para ${route.name} (${seo.title.length} caracteres)`,
+    )
     assert.ok(seo.description.length >= 80, `Descripción demasiado corta para ${route.name}`)
     assert.ok(seo.canonicalUrl?.startsWith(SITE_URL))
     assert.equal(seo.robots, 'index, follow')

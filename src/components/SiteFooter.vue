@@ -9,7 +9,7 @@ const baseUrl = import.meta.env.BASE_URL
   <footer class="site-footer">
     <div class="footer-main">
       <RouterLink class="footer-brand" to="/" aria-label="IAP Veracruz, volver al inicio">
-        <img :src="`${baseUrl}images/iap-logo.png`" alt="" width="67" height="67" />
+        <img :src="`${baseUrl}images/iap-logo.png`" alt="Logotipo del IAP Veracruz" width="67" height="67" />
         <span>Instituto de<br />Administración Pública<br />de Veracruz</span>
       </RouterLink>
 
