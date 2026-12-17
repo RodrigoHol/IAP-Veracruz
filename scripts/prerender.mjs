@@ -57,11 +57,15 @@ const injectRouteHtml = (template, { html: appHtml, seo }) => {
     /<meta\s+property="og:description"[\s\S]*?\/>/,
     `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
   )
-  output = replaceOrInsertMeta(
-    output,
-    /<meta\s+property="og:url"[\s\S]*?\/>/,
-    `<meta property="og:url" content="${escapeHtml(seo.canonicalUrl || `${SITE_URL}/`)}" />`,
-  )
+  if (seo.canonicalUrl) {
+    output = replaceOrInsertMeta(
+      output,
+      /<meta\s+property="og:url"[\s\S]*?\/>/,
+      `<meta property="og:url" content="${escapeHtml(seo.canonicalUrl)}" />`,
+    )
+  } else {
+    output = output.replace(/\s*<meta\s+property="og:url"[\s\S]*?\/>/, '')
+  }
   output = replaceOrInsertMeta(
     output,
     /<meta\s+property="og:image"[\s\S]*?\/>/,

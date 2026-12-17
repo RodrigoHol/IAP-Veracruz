@@ -52,3 +52,7 @@ jobs:
             **/node_modules/**
             .well-known
             .well-known/**
+
+      - name: Notificar URLs a IndexNow (Bing, DuckDuckGo, Yahoo, Ecosia)
+        continue-on-error: true
+        run: npm run seo:indexnow

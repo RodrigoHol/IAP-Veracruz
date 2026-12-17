@@ -1,35 +1,67 @@
 <script setup>
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { useTheme } from '../composables/useTheme'
+import { acervoSections } from '../data/institution'
 import { programs } from '../data/programs'
 
 const baseUrl = import.meta.env.BASE_URL
+const route = useRoute()
 const menuOpen = ref(false)
 const programMenuOpen = ref(false)
+const acervoMenuOpen = ref(false)
 const { isDarkMode, toggleTheme } = useTheme()
 
 const closeMenu = () => {
   menuOpen.value = false
   programMenuOpen.value = false
+  acervoMenuOpen.value = false
 }
 
 const toggleMenu = () => {
   menuOpen.value = !menuOpen.value
-  if (!menuOpen.value) programMenuOpen.value = false
-}
-
-const handlePointerEnter = (event) => {
-  if (event.pointerType === 'mouse') programMenuOpen.value = true
-}
-
-const handlePointerLeave = (event) => {
-  if (event.pointerType === 'mouse') programMenuOpen.value = false
-}
-
-const handleProgramFocusOut = (event) => {
-  if (!event.currentTarget.contains(event.relatedTarget)) {
+  if (!menuOpen.value) {
     programMenuOpen.value = false
+    acervoMenuOpen.value = false
+  }
+}
+
+const openProgramMenu = () => {
+  programMenuOpen.value = true
+  acervoMenuOpen.value = false
+}
+
+const toggleProgramMenu = () => {
+  programMenuOpen.value = !programMenuOpen.value
+  if (programMenuOpen.value) acervoMenuOpen.value = false
+}
+
+const openAcervoMenu = () => {
+  acervoMenuOpen.value = true
+  programMenuOpen.value = false
+}
+
+const toggleAcervoMenu = () => {
+  acervoMenuOpen.value = !acervoMenuOpen.value
+  if (acervoMenuOpen.value) programMenuOpen.value = false
+}
+
+const handlePointerEnter = (menu, event) => {
+  if (event.pointerType !== 'mouse') return
+  if (menu === 'programs') openProgramMenu()
+  else openAcervoMenu()
+}
+
+const handlePointerLeave = (menu, event) => {
+  if (event.pointerType !== 'mouse') return
+  if (menu === 'programs') programMenuOpen.value = false
+  else acervoMenuOpen.value = false
+}
+
+const handleDropdownFocusOut = (menu, event) => {
+  if (!event.currentTarget.contains(event.relatedTarget)) {
+    if (menu === 'programs') programMenuOpen.value = false
+    else acervoMenuOpen.value = false
   }
 }
 </script>
@@ -64,10 +96,10 @@ const handleProgramFocusOut = (event) => {
         <div
           class="nav-dropdown"
           :class="{ 'is-expanded': programMenuOpen }"
-          @pointerenter="handlePointerEnter"
-          @pointerleave="handlePointerLeave"
-          @focusin="programMenuOpen = true"
-          @focusout="handleProgramFocusOut"
+          @pointerenter="handlePointerEnter('programs', $event)"
+          @pointerleave="handlePointerLeave('programs', $event)"
+          @focusin="openProgramMenu"
+          @focusout="handleDropdownFocusOut('programs', $event)"
           @keydown.esc.stop.prevent="closeMenu"
         >
           <RouterLink class="nav-program-link" to="/profesionalizacion" @click="closeMenu">
@@ -79,7 +111,7 @@ const handleProgramFocusOut = (event) => {
             :aria-expanded="programMenuOpen"
             aria-controls="professionalization-menu"
             :aria-label="programMenuOpen ? 'Ocultar rutas de profesionalización' : 'Mostrar rutas de profesionalización'"
-            @click="programMenuOpen = !programMenuOpen"
+            @click="toggleProgramMenu"
           >
             <span class="material-icon" aria-hidden="true">expand_more</span>
           </button>
@@ -100,7 +132,46 @@ const handleProgramFocusOut = (event) => {
             </div>
           </div>
         </div>
-        <RouterLink to="/biblioteca" @click="closeMenu">Biblioteca</RouterLink>
+        <div
+          class="nav-dropdown"
+          :class="{ 'is-expanded': acervoMenuOpen }"
+          @pointerenter="handlePointerEnter('acervo', $event)"
+          @pointerleave="handlePointerLeave('acervo', $event)"
+          @focusin="openAcervoMenu"
+          @focusout="handleDropdownFocusOut('acervo', $event)"
+          @keydown.esc.stop.prevent="closeMenu"
+        >
+          <RouterLink class="nav-program-link" to="/acervo" @click="closeMenu">
+            Acervo de información
+          </RouterLink>
+          <button
+            class="dropdown-toggle"
+            type="button"
+            :aria-expanded="acervoMenuOpen"
+            aria-controls="acervo-menu"
+            :aria-label="acervoMenuOpen ? 'Ocultar apartados de Acervo de información' : 'Mostrar apartados de Acervo de información'"
+            @click="toggleAcervoMenu"
+          >
+            <span class="material-icon" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="acervo-menu" class="dropdown-panel">
+            <div class="dropdown-panel-inner">
+              <span class="dropdown-heading">Acervo de información</span>
+              <RouterLink
+                v-for="item in acervoSections"
+                :key="item.id"
+                class="acervo-submenu-link"
+                :class="{ 'is-current-hash': route.path === '/acervo' && route.hash === item.hash }"
+                :to="{ path: '/acervo', hash: item.hash }"
+                :aria-label="`Ir a ${item.navLabel}`"
+                @click="closeMenu"
+              >
+                <span>{{ item.navLabel }}</span>
+                <small>{{ item.navMeta }}</small>
+              </RouterLink>
+            </div>
+          </div>
+        </div>
         <RouterLink to="/contacto" @click="closeMenu">Contacto</RouterLink>
         <RouterLink class="nav-cta" :to="{ name: 'home', hash: '#convocatoria' }" @click="closeMenu">
           Convocatoria
@@ -169,7 +240,7 @@ const handleProgramFocusOut = (event) => {
 .navigation {
   display: flex;
   align-items: center;
-  gap: clamp(0.9rem, 1.8vw, 1.85rem);
+  gap: clamp(0.75rem, 1.3vw, 1.5rem);
 }
 
 .navigation a {
@@ -178,6 +249,11 @@ const handleProgramFocusOut = (event) => {
   font-weight: 500;
   text-decoration: none;
   transition: color 180ms ease;
+}
+
+.navigation > a,
+.nav-program-link {
+  white-space: nowrap;
 }
 
 .navigation a:hover {
@@ -252,7 +328,8 @@ const handleProgramFocusOut = (event) => {
   text-transform: uppercase;
 }
 
-.navigation .submenu-link {
+.navigation .submenu-link,
+.navigation .acervo-submenu-link {
   display: flex;
   padding: 0.7rem 0.65rem;
   flex-direction: column;
@@ -264,17 +341,26 @@ const handleProgramFocusOut = (event) => {
 }
 
 .navigation .submenu-link:hover,
-.navigation .submenu-link.router-link-active {
+.navigation .submenu-link.router-link-active,
+.navigation .acervo-submenu-link:hover,
+.navigation .acervo-submenu-link.is-current-hash {
   color: var(--color-primary-text);
   background: var(--color-surface-muted);
 }
 
-.submenu-link > span {
+.navigation .acervo-submenu-link.router-link-active:not(.is-current-hash):not(:hover) {
+  color: var(--color-green-text);
+  background: transparent;
+}
+
+.submenu-link > span,
+.acervo-submenu-link > span {
   font-size: 0.78rem;
   font-weight: 700;
 }
 
-.submenu-link small {
+.submenu-link small,
+.acervo-submenu-link small {
   color: var(--color-muted);
   font-size: 0.68rem;
   font-weight: 400;
@@ -358,7 +444,13 @@ const handleProgramFocusOut = (event) => {
   }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1320px) {
+  .brand {
+    width: 255px;
+  }
+}
+
+@media (max-width: 1220px) {
   .header-inner {
     min-height: 96px;
   }
@@ -459,7 +551,8 @@ const handleProgramFocusOut = (event) => {
     padding: 0.6rem 0.5rem;
   }
 
-  .navigation .submenu-link {
+  .navigation .submenu-link,
+  .navigation .acervo-submenu-link {
     padding: 0.7rem 0.5rem;
   }
 }

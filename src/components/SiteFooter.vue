@@ -1,6 +1,6 @@
 <script setup>
 import SocialIcon from './SocialIcon.vue'
-import { siteInfo, socialLinks } from '../data/site'
+import { officialChannels, siteInfo } from '../data/site'
 
 const baseUrl = import.meta.env.BASE_URL
 </script>
@@ -16,7 +16,7 @@ const baseUrl = import.meta.env.BASE_URL
       <nav class="footer-nav" aria-label="Navegación del pie de página">
         <RouterLink to="/conocenos">Conócenos</RouterLink>
         <RouterLink to="/profesionalizacion">Profesionalización</RouterLink>
-        <RouterLink to="/biblioteca">Biblioteca</RouterLink>
+        <RouterLink to="/acervo">Acervo de información</RouterLink>
         <RouterLink to="/contacto">Contacto</RouterLink>
       </nav>
 
@@ -32,7 +32,7 @@ const baseUrl = import.meta.env.BASE_URL
         <div class="footer-socials">
           <span class="footer-socials-label">Redes oficiales</span>
           <a
-            v-for="social in socialLinks"
+            v-for="social in officialChannels"
             :key="social.id"
             class="social-link"
             :href="social.href"
@@ -57,6 +57,7 @@ const baseUrl = import.meta.env.BASE_URL
 
 <style scoped>
 .site-footer {
+  padding-bottom: 4.5rem;
   color: #fff;
   background: #122a27;
 }
@@ -156,6 +157,7 @@ const baseUrl = import.meta.env.BASE_URL
 .footer-socials {
   display: flex;
   margin-top: 0.25rem;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
 }

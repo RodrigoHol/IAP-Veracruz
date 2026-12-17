@@ -14,7 +14,7 @@ export const PUBLIC_ROUTES = [
   '/profesionalizacion/maestrias',
   '/profesionalizacion/diplomados',
   '/profesionalizacion/microcredenciales',
-  '/biblioteca',
+  '/acervo',
   '/contacto',
 ]
 
@@ -22,7 +22,7 @@ const ROUTE_SEO = {
   home: {
     title: 'IAP Veracruz | Instituto de Administración Pública del Estado de Veracruz',
     description:
-      'Portal oficial del Instituto de Administración Pública del Estado de Veracruz, A.C. (IAP Veracruz). Maestría, Doctorado, Diplomados y Microcredenciales para fortalecer el servicio público en Xalapa y Veracruz.',
+      'Portal oficial del Instituto de Administración Pública del Estado de Veracruz (IAP Veracruz). Maestría, Doctorado, Diplomados y cursos en Xalapa, Veracruz.',
     canonicalPath: '/',
     ogType: 'website',
   },
@@ -42,13 +42,13 @@ const ROUTE_SEO = {
     ogType: 'website',
     breadcrumbName: 'Profesionalización',
   },
-  library: {
-    title: 'Biblioteca Virtual | IAP Veracruz',
+  acervo: {
+    title: 'Acervo de Información y Revista Transforma Veracruz | IAP Veracruz',
     description:
-      'Biblioteca virtual del Instituto de Administración Pública de Veracruz: publicaciones y recursos sobre administración pública, gestión municipal y derecho administrativo.',
-    canonicalPath: '/biblioteca',
+      'Acervo de información del IAP Veracruz: Cápsulas de divulgación, convocatoria abierta de la revista Transforma Veracruz y Biblioteca virtual.',
+    canonicalPath: '/acervo',
     ogType: 'website',
-    breadcrumbName: 'Biblioteca virtual',
+    breadcrumbName: 'Acervo de información',
   },
   contact: {
     title: 'Contacto y Ubicación en Xalapa | IAP Veracruz',
@@ -84,14 +84,14 @@ const PROGRAM_SEO = {
     timeToComplete: null,
   },
   diplomados: {
-    title: 'Diplomados en Administración Pública | IAP Veracruz',
+    title: 'Diplomados y Estrategia Electoral 2027 | IAP Veracruz',
     description:
-      'Diplomados en Administración Pública del IAP Veracruz para profundizar en temas prioritarios de la gestión estatal y municipal mediante formación aplicada.',
+      'Diplomados del IAP Veracruz de 100 a 120 horas, destacando el Diplomado en Estrategia Electoral y Campañas 2027 (100 horas). Solicita informes e inscripción.',
   },
   microcredenciales: {
-    title: 'Microcredenciales para el Servicio Público | IAP Veracruz',
+    title: 'Microcredenciales y Cursos en Materia Electoral | IAP Veracruz',
     description:
-      'Microcredenciales y rutas cortas de formación del IAP Veracruz diseñadas para atender las necesidades cotidianas del servicio público en Veracruz.',
+      'Microcredenciales y cursos del IAP Veracruz en materia electoral: Comunicación política e IA, Derecho electoral, Fiscalización, Operación, Encuestas y Geografía electoral.',
   },
 }
 
@@ -110,7 +110,7 @@ export const buildOrganizationJsonLd = () => ({
       '@id': `${SITE_URL}/#organization`,
       name: siteInfo.name,
       alternateName: siteInfo.alternateNames,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       logo: {
         '@type': 'ImageObject',
         url: `${SITE_URL}/images/iap-logo.png`,
@@ -133,7 +133,7 @@ export const buildOrganizationJsonLd = () => ({
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       name: siteInfo.brandName,
       alternateName: siteInfo.name,
       inLanguage: 'es-MX',
@@ -224,17 +224,42 @@ export const getRouteSeo = (route) => {
 
   const preset = ROUTE_SEO[routeName] || ROUTE_SEO['not-found']
   const canonicalUrl = buildCanonicalUrl(preset.canonicalPath)
-  const structuredData = preset.breadcrumbName
-    ? {
-        '@context': 'https://schema.org',
-        '@graph': [
-          buildBreadcrumbJsonLd([
-            { name: 'Inicio', url: `${SITE_URL}/` },
-            { name: preset.breadcrumbName, url: canonicalUrl },
-          ]),
-        ],
-      }
-    : null
+  let structuredData = null
+  if (routeName === 'home') {
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': `${SITE_URL}/#webpage`,
+          url: `${SITE_URL}/`,
+          name: preset.title,
+          description: preset.description,
+          inLanguage: 'es-MX',
+          isPartOf: {
+            '@id': `${SITE_URL}/#website`,
+          },
+          about: {
+            '@id': `${SITE_URL}/#organization`,
+          },
+          primaryImageOfPage: {
+            '@type': 'ImageObject',
+            url: DEFAULT_OG_IMAGE,
+          },
+        },
+      ],
+    }
+  } else if (preset.breadcrumbName) {
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildBreadcrumbJsonLd([
+          { name: 'Inicio', url: `${SITE_URL}/` },
+          { name: preset.breadcrumbName, url: canonicalUrl },
+        ]),
+      ],
+    }
+  }
 
   return {
     title: preset.title,
@@ -306,7 +331,7 @@ export const applyRouteSeo = (route) => {
   upsertMetaTag('meta[property="og:type"]', { property: 'og:type' }, seo.ogType)
   upsertMetaTag('meta[property="og:title"]', { property: 'og:title' }, seo.title)
   upsertMetaTag('meta[property="og:description"]', { property: 'og:description' }, seo.description)
-  upsertMetaTag('meta[property="og:url"]', { property: 'og:url' }, seo.canonicalUrl || `${SITE_URL}/`)
+  upsertMetaTag('meta[property="og:url"]', { property: 'og:url' }, seo.canonicalUrl)
   upsertMetaTag('meta[property="og:image"]', { property: 'og:image' }, seo.ogImage)
   upsertMetaTag('meta[property="og:image:alt"]', { property: 'og:image:alt' }, seo.ogImageAlt)
 

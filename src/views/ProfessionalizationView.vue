@@ -1,5 +1,7 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import PageBanner from '../components/PageBanner.vue'
+import { sectionBanners } from '../data/institution'
 import { programs } from '../data/programs'
 
 const baseUrl = import.meta.env.BASE_URL
@@ -7,13 +9,11 @@ const baseUrl = import.meta.env.BASE_URL
 
 <template>
   <div class="page">
-    <header class="page-hero">
-      <div class="page-shell">
-        <p class="eyebrow">Formación para el servicio público</p>
-        <h1>Profesionalización</h1>
-        <p>Conoce las rutas de formación disponibles y solicita información académica sobre los programas del IAP Veracruz.</p>
-      </div>
-    </header>
+    <PageBanner :image="sectionBanners.professionalization">
+      <p class="eyebrow">Formación para el servicio público</p>
+      <h1>Profesionalización</h1>
+      <p class="hero-lead">Conoce las rutas de formación disponibles y solicita información académica sobre los programas del IAP Veracruz.</p>
+    </PageBanner>
 
     <section class="page-shell catalog">
       <div class="section-heading">
@@ -58,18 +58,10 @@ const baseUrl = import.meta.env.BASE_URL
   margin: 0 auto;
 }
 
-.page-hero {
-  padding: 5.2rem 0 5.5rem;
-  color: #fff;
-  background:
-    radial-gradient(ellipse at 82% 10%, rgba(186, 134, 74, 0.18), transparent 35%),
-    var(--color-green);
-}
-
 .eyebrow,
 .section-kicker {
   margin: 0 0 0.85rem;
-  color: #d6ad79;
+  color: var(--banner-kicker);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -85,14 +77,15 @@ h3 {
 
 h1 {
   margin: 0;
+  color: var(--banner-heading);
   font-size: clamp(3rem, 6vw, 5rem);
   letter-spacing: -0.05em;
 }
 
-.page-hero .page-shell > p:last-child {
+.hero-lead {
   max-width: 620px;
   margin: 1.15rem 0 0;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--banner-copy);
   font-size: 1rem;
   line-height: 1.7;
 }
@@ -219,10 +212,6 @@ h3 {
 @media (max-width: 650px) {
   .page-shell {
     width: calc(100% - 2rem);
-  }
-
-  .page-hero {
-    padding: 3.7rem 0 4rem;
   }
 
   .catalog {

@@ -25,9 +25,22 @@ const isUpcoming = (program) => program.availability === 'upcoming'
           class="program-card"
           :class="{ 'is-upcoming': isUpcoming(program) }"
         >
-          <span v-if="isUpcoming(program)" class="program-ribbon">
-            <span>Próximamente</span>
-          </span>
+          <div v-if="isUpcoming(program)" class="program-ticker" aria-label="Próximamente">
+            <div class="program-ticker-track">
+              <div class="program-ticker-group">
+                <span v-for="n in 4" :key="`primary-${n}`" class="program-ticker-item">
+                  <span class="program-ticker-dot" aria-hidden="true"></span>
+                  <span>Próximamente</span>
+                </span>
+              </div>
+              <div class="program-ticker-group" aria-hidden="true">
+                <span v-for="n in 4" :key="`clone-${n}`" class="program-ticker-item">
+                  <span class="program-ticker-dot"></span>
+                  <span>Próximamente</span>
+                </span>
+              </div>
+            </div>
+          </div>
           <div class="program-card-status">
             <span v-if="!isUpcoming(program)" class="program-status">
               <span class="material-icon" aria-hidden="true">check_circle</span>
@@ -143,6 +156,10 @@ h2 em {
   content: "";
 }
 
+.program-card.is-upcoming::before {
+  display: none;
+}
+
 .program-card:hover,
 .program-card:focus-within {
   border-color: var(--color-secondary-text);
@@ -170,33 +187,63 @@ h2 em {
   font-size: 1rem;
 }
 
-.program-ribbon {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  pointer-events: none;
+.program-ticker {
+  margin: -1.6rem -1.5rem 0.9rem;
+  padding: 0.36rem 0;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(122, 23, 55, 0.16);
+  color: var(--color-primary-text);
+  background: rgba(122, 23, 55, 0.085);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
 }
 
-.program-ribbon span {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 160%;
-  padding: 0.65rem 0;
-  transform: translate(-50%, -50%) rotate(-45deg);
-  color: #fff;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(122, 23, 55, 0.94);
-  box-shadow: 0 2px 6px rgba(24, 51, 47, 0.18);
-  font-size: 0.72rem;
+:root[data-theme="dark"] .program-ticker {
+  border-bottom-color: rgba(232, 164, 183, 0.22);
+  background: rgba(232, 164, 183, 0.12);
+}
+
+.program-ticker-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: upcoming-ticker 14s linear infinite;
+}
+
+.program-ticker-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.program-ticker-item {
+  display: inline-flex;
+  padding-right: 1rem;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-align: center;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.program-ticker-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--color-secondary);
+}
+
+@keyframes upcoming-ticker {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 h3 {
@@ -274,6 +321,27 @@ h3 {
 
   .program-card {
     min-height: 250px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .program-ticker {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .program-ticker-track {
+    width: 100%;
+    justify-content: center;
+    animation: none;
+  }
+
+  .program-ticker-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  .program-ticker-item:nth-child(n + 2) {
+    display: none;
   }
 }
 </style>

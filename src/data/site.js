@@ -1,3 +1,5 @@
+import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER, buildWhatsAppUrl } from '../utils/whatsapp.js'
+
 export const siteInfo = {
   name: 'Instituto de Administración Pública del Estado de Veracruz, A.C.',
   shortName: 'Instituto de Administración Pública de Veracruz',
@@ -8,7 +10,15 @@ export const siteInfo = {
   phoneDisplay: '228 237 0893',
   phoneHref: 'tel:2282370893',
   phoneInternational: '+52-228-237-0893',
-  phoneNote: 'Línea directa de atención telefónica',
+  phoneNote: 'Atención telefónica',
+  whatsapp: {
+    number: WHATSAPP_NUMBER,
+    display: WHATSAPP_DISPLAY,
+    href: buildWhatsAppUrl('Hola, me comunico desde el portal del IAP Veracruz para solicitar informes.'),
+    directHref: buildWhatsAppUrl(),
+    label: 'WhatsApp Business',
+    ariaLabel: 'Enviar mensaje por WhatsApp Business al IAP Veracruz',
+  },
   address: {
     streetAddress: 'Colmerillo No. 3, Nuevo Xalapa',
     addressLocality: 'Xalapa-Enríquez',
@@ -48,5 +58,22 @@ export const socialLinks = [
     ariaLabel: 'TikTok oficial del IAP Veracruz',
     href: 'https://www.tiktok.com/@iap.veracruz?_r=1&_t=ZS-9BhyFGFHiDs',
     canonicalHref: 'https://www.tiktok.com/@iap.veracruz',
+  },
+  {
+    id: 'youtube',
+    label: 'YouTube',
+    ariaLabel: 'YouTube oficial del IAP Veracruz',
+    href: 'https://www.youtube.com/@iap.veracruz',
+    canonicalHref: 'https://www.youtube.com/@iap.veracruz',
+  },
+]
+
+export const officialChannels = [
+  ...socialLinks,
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    ariaLabel: siteInfo.whatsapp.ariaLabel,
+    href: siteInfo.whatsapp.href,
   },
 ]

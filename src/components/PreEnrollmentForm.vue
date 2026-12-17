@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { siteInfo } from '../data/site'
 import {
   CONTACT_OPTIONS,
@@ -19,11 +19,47 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  programOptions: {
+    type: Array,
+    default: () => [],
+  },
   requestCurriculum: {
     type: Boolean,
     default: false,
   },
+  inquiryMode: {
+    type: Boolean,
+    default: false,
+  },
 })
+
+const selectedProgram = ref(props.programTitle)
+
+watch(
+  () => props.programTitle,
+  (value) => {
+    selectedProgram.value = value
+  },
+)
+
+const resolvedProgramOptions = computed(() => {
+  if (!props.programOptions.length) return []
+  const unique = [...new Set(props.programOptions)]
+  if (selectedProgram.value && !unique.includes(selectedProgram.value)) {
+    unique.unshift(selectedProgram.value)
+  }
+  return unique
+})
+
+const getSuccessNotice = () => {
+  if (props.requestCurriculum) {
+    return '¡Solicitud registrada! El equipo del IAP Veracruz te compartirá el plan de estudios e informes por el medio que elegiste.'
+  }
+  if (props.inquiryMode) {
+    return '¡Solicitud registrada! El equipo del IAP Veracruz se pondrá en contacto contigo por el medio que elegiste para brindarte toda la información.'
+  }
+  return '¡Registro recibido! Te mantendremos al tanto de las próximas convocatorias y novedades del programa.'
+}
 
 const form = reactive({
   name: '',
@@ -72,7 +108,7 @@ const handleSubmit = async () => {
 
   const result = validatePreEnrollmentForm({
     ...form,
-    program: props.programTitle,
+    program: selectedProgram.value,
   })
 
   if (result.isBot) {
@@ -80,9 +116,7 @@ const handleSubmit = async () => {
     errors.value = {}
     resetForm()
     noticeType.value = 'success'
-    notice.value = props.requestCurriculum
-      ? '¡Solicitud registrada! El equipo del IAP Veracruz te compartirá el plan de estudios e informes por el medio que elegiste.'
-      : '¡Registro recibido! Te mantendremos al tanto de las próximas convocatorias y novedades del programa.'
+    notice.value = getSuccessNotice()
     return
   }
 
@@ -107,7 +141,7 @@ const handleSubmit = async () => {
 
   try {
     const payload = buildSubmissionPayload(result.sanitized, {
-      programTitle: props.programTitle,
+      programTitle: selectedProgram.value,
       requestCurriculum: props.requestCurriculum,
     })
     const response = await submitToGoogleSheets(payload, { endpointUrl })
@@ -117,9 +151,7 @@ const handleSubmit = async () => {
     if (response.ok) {
       resetForm()
       noticeType.value = 'success'
-      notice.value = props.requestCurriculum
-        ? '¡Solicitud registrada! El equipo del IAP Veracruz te compartirá el plan de estudios e informes por el medio que elegiste.'
-        : '¡Registro recibido! Te mantendremos al tanto de las próximas convocatorias y novedades del programa.'
+      notice.value = getSuccessNotice()
       return
     }
 
@@ -134,13 +166,31 @@ const handleSubmit = async () => {
 <template>
   <section id="novedades" class="pre-enrollment">
     <div class="form-intro">
-      <p class="section-kicker">{{ requestCurriculum ? 'Informes y plan de estudios' : 'Noticias y convocatorias' }}</p>
-      <h2>{{ requestCurriculum ? 'Solicita informes y el plan de estudios' : 'Mantente al tanto de las novedades' }}</h2>
+      <p class="section-kicker">
+        {{
+          requestCurriculum
+            ? 'Informes y plan de estudios'
+            : inquiryMode
+              ? 'Solicita informes'
+              : 'Noticias y convocatorias'
+        }}
+      </p>
+      <h2>
+        {{
+          requestCurriculum
+            ? 'Solicita informes y el plan de estudios'
+            : inquiryMode
+              ? '¿Te interesa alguno de estos programas?'
+              : 'Mantente al tanto de las novedades'
+        }}
+      </h2>
       <p>
         {{
           requestCurriculum
             ? 'Comparte tus datos para solicitar la tira de materias, fechas de convocatoria e información detallada del programa.'
-            : 'Comparte tus datos para recibir primero avisos sobre nuevas convocatorias, fechas y noticias del programa.'
+            : inquiryMode
+              ? 'Comparte tus datos y te contactaremos con la información detallada, fechas de apertura, modalidad y proceso de inscripción.'
+              : 'Comparte tus datos para recibir primero avisos sobre nuevas convocatorias, fechas y noticias del programa.'
         }}
       </p>
       <p class="privacy-note">
@@ -258,7 +308,12 @@ const handleSubmit = async () => {
 
       <label>
         Programa de interés
-        <input name="program" :value="programTitle" readonly />
+        <select v-if="resolvedProgramOptions.length" v-model="selectedProgram" name="program" :disabled="isSubmitting">
+          <option v-for="option in resolvedProgramOptions" :key="option" :value="option">
+            {{ option }}
+          </option>
+        </select>
+        <input v-else name="program" :value="selectedProgram" readonly />
       </label>
 
       <fieldset
@@ -299,7 +354,9 @@ const handleSubmit = async () => {
               ? 'Enviando solicitud…'
               : requestCurriculum
                 ? 'Solicitar plan de estudios'
-                : 'Quiero recibir novedades'
+                : inquiryMode
+                  ? 'Solicitar información'
+                  : 'Quiero recibir novedades'
           }}
         </span>
         <span v-if="isSubmitting" class="button-spinner" aria-hidden="true"></span>
