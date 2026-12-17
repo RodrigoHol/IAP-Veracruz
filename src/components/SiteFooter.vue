@@ -1,6 +1,6 @@
 <script setup>
 import SocialIcon from './SocialIcon.vue'
-import { siteInfo, socialLinks } from '../data/site'
+import { officialChannels, siteInfo } from '../data/site'
 
 const baseUrl = import.meta.env.BASE_URL
 </script>
@@ -26,23 +26,13 @@ const baseUrl = import.meta.env.BASE_URL
           <span class="material-icon phone-icon" aria-hidden="true">call</span>
           <span>{{ siteInfo.phoneDisplay }}</span>
         </a>
-        <a
-          class="footer-whatsapp"
-          :href="siteInfo.whatsapp.href"
-          target="_blank"
-          rel="noopener noreferrer"
-          :aria-label="siteInfo.whatsapp.ariaLabel"
-        >
-          <SocialIcon network="whatsapp" />
-          <span>{{ siteInfo.whatsapp.label }} · {{ siteInfo.whatsapp.display }}</span>
-        </a>
         <address class="footer-address">
           {{ siteInfo.addressLines[0] }} {{ siteInfo.addressLines[1] }}
         </address>
         <div class="footer-socials">
           <span class="footer-socials-label">Redes oficiales</span>
           <a
-            v-for="social in socialLinks"
+            v-for="social in officialChannels"
             :key="social.id"
             class="social-link"
             :href="social.href"
@@ -155,21 +145,6 @@ const baseUrl = import.meta.env.BASE_URL
   font-size: 1.2em;
 }
 
-.footer-whatsapp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: #8ce5ae;
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.footer-whatsapp:hover {
-  color: #e2bf8f;
-}
-
 .footer-address {
   max-width: 320px;
   margin: 0.1rem 0 0;
@@ -182,6 +157,7 @@ const baseUrl = import.meta.env.BASE_URL
 .footer-socials {
   display: flex;
   margin-top: 0.25rem;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
 }

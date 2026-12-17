@@ -6,7 +6,7 @@ import { councilOfficers, councilPresident, councilVocals } from '../src/data/co
 import { archivedCurricula } from '../src/data/curriculaArchive.js'
 import { facilities, heroSlides, sectionBanners } from '../src/data/institution.js'
 import { getProgramBySlug, programs } from '../src/data/programs.js'
-import { siteInfo, socialLinks } from '../src/data/site.js'
+import { officialChannels, siteInfo, socialLinks } from '../src/data/site.js'
 import { getCycleHours, getTotalSubjects } from '../src/utils/curriculum.js'
 import { sanitizeExternalUrl } from '../src/utils/security.js'
 import { WHATSAPP_NUMBER, buildWhatsAppUrl, getWhatsAppContext, resolveComposerWhatsAppUrl } from '../src/utils/whatsapp.js'
@@ -143,10 +143,19 @@ test('Las URLs externas configuradas en site.js pasan la política de seguridad'
   assert.ok(sanitizeExternalUrl(siteInfo.mapsEmbedUrl))
   assert.ok(sanitizeExternalUrl(siteInfo.whatsapp.href)?.startsWith(`https://wa.me/${WHATSAPP_NUMBER}`))
   assert.ok(sanitizeExternalUrl(siteInfo.whatsapp.directHref)?.startsWith(`https://wa.me/${WHATSAPP_NUMBER}`))
+  assert.equal(siteInfo.phoneNote, 'Atención telefónica')
   for (const social of socialLinks) {
     assert.ok(sanitizeExternalUrl(social.href), `URL inválida en ${social.id}`)
   }
   assert.equal(socialLinks.some((social) => social.id === 'tiktok'), true)
+  assert.equal(
+    socialLinks.some((social) => social.id === 'youtube' && social.href === 'https://www.youtube.com/@iap.veracruz'),
+    true,
+  )
+  assert.equal(officialChannels.some((channel) => channel.id === 'whatsapp'), true)
+  for (const channel of officialChannels) {
+    assert.ok(sanitizeExternalUrl(channel.href), `URL inválida en canal ${channel.id}`)
+  }
 })
 
 test('WhatsApp Business genera enlaces seguros y opciones contextuales según la ruta activa', () => {

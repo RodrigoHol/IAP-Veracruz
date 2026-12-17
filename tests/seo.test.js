@@ -67,7 +67,7 @@ test('index.html incluye canonical, Open Graph, Twitter Cards y JSON-LD Educatio
   assert.equal(org.foundingDate, '1973')
   assert.equal(org.telephone, '+52-228-237-0893')
   assert.equal(org.address.postalCode, '91097')
-  assert.equal(org.sameAs.length, 3)
+  assert.equal(org.sameAs.length, 4)
 })
 
 test('getRouteSeo genera títulos, descripciones, canonicals y JSON-LD académicos por ruta', () => {

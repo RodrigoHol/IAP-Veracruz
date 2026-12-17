@@ -2,7 +2,7 @@
 import PageBanner from '../components/PageBanner.vue'
 import SocialIcon from '../components/SocialIcon.vue'
 import { sectionBanners } from '../data/institution'
-import { siteInfo, socialLinks } from '../data/site'
+import { officialChannels, siteInfo } from '../data/site'
 </script>
 
 <template>
@@ -18,23 +18,12 @@ import { siteInfo, socialLinks } from '../data/site'
         <section class="contact-card">
           <div class="contact-card-heading">
             <span class="material-icon contact-icon" aria-hidden="true">call</span>
-            <span class="card-label">Teléfono y WhatsApp</span>
+            <span class="card-label">Teléfono</span>
           </div>
           <a :href="siteInfo.phoneHref" class="phone" :aria-label="`Llamar al ${siteInfo.phoneDisplay}`">
             {{ siteInfo.phoneDisplay }}
           </a>
           <p>{{ siteInfo.phoneNote }}.</p>
-          <a
-            class="whatsapp-link"
-            :href="siteInfo.whatsapp.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="siteInfo.whatsapp.ariaLabel"
-          >
-            <SocialIcon network="whatsapp" />
-            <span>{{ siteInfo.whatsapp.label }} ({{ siteInfo.whatsapp.display }})</span>
-            <span class="material-icon" aria-hidden="true">arrow_outward</span>
-          </a>
         </section>
         <section class="contact-card">
           <div class="contact-card-heading">
@@ -63,7 +52,7 @@ import { siteInfo, socialLinks } from '../data/site'
           <p>Síguenos en nuestras cuentas oficiales.</p>
           <div class="contact-socials">
             <a
-              v-for="social in socialLinks"
+              v-for="social in officialChannels"
               :key="social.id"
               class="contact-social-link"
               :href="social.href"
@@ -100,7 +89,6 @@ import { siteInfo, socialLinks } from '../data/site'
         ></iframe>
       </section>
 
-      <p class="schedule-note">Los horarios de atención y correos institucionales por área se publicarán al confirmarse.</p>
     </section>
   </div>
 </template>
@@ -210,8 +198,7 @@ address {
   line-height: 1.65;
 }
 
-.directions-link,
-.whatsapp-link {
+.directions-link {
   display: inline-flex;
   margin-top: auto;
   padding-top: 0.8rem;
@@ -223,7 +210,6 @@ address {
   text-decoration: none;
 }
 
-.whatsapp-link:hover,
 .directions-link:hover {
   color: var(--color-green-text);
 }
