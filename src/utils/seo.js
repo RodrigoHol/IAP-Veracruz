@@ -20,7 +20,7 @@ export const PUBLIC_ROUTES = [
 
 const ROUTE_SEO = {
   home: {
-    title: 'IAP Veracruz | Instituto de Administración Pública del Estado de Veracruz',
+    title: 'IAP Veracruz | Instituto de Administración Pública de Veracruz',
     description:
       'Portal oficial del Instituto de Administración Pública del Estado de Veracruz (IAP Veracruz). Maestría, Doctorado, Diplomados y cursos en Xalapa, Veracruz.',
     canonicalPath: '/',
@@ -43,7 +43,7 @@ const ROUTE_SEO = {
     breadcrumbName: 'Profesionalización',
   },
   acervo: {
-    title: 'Acervo de Información y Revista Transforma Veracruz | IAP Veracruz',
+    title: 'Acervo y Revista Transforma Veracruz | IAP Veracruz',
     description:
       'Acervo de información del IAP Veracruz: Cápsulas de divulgación, convocatoria abierta de la revista Transforma Veracruz y Biblioteca virtual.',
     canonicalPath: '/acervo',
